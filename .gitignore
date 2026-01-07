@@ -43,3 +43,25 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# ============================
+# Project-specific junk
+# ============================
+
+# Analysis / debug dumps
+**/*analysis*.txt
+**/*map_analysis*.txt
+**/*build_error*.txt
+**/deps.txt
+
+# Android
+**/android/build/
+**/signing_report.txt
+
+# Secrets (NEVER commit)
+**/google-services.json
+**/GoogleService-Info.plist
+**/*.entitlements
+
+# Experimental / scratch
+NOVA/
