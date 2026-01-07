@@ -65,3 +65,10 @@ app.*.map.json
 
 # Experimental / scratch
 NOVA/
+
+# Generic build folders
+**/build/
+
+# Analysis / scratch (catch-all)
+**/analy*.txt
+
