@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'critical_state.dart';
 
 part 'region_summary.freezed.dart';
 part 'region_summary.g.dart';
@@ -14,6 +15,9 @@ class RegionSummary with _$RegionSummary {
     required double percentageWarning,
     required double percentageNormal,
     required String overallTrend, // increasing, decreasing, stable
+    required double averageGWLevel,
+    required int criticalDistrictsCount,
+    required List<CriticalState> topCriticalStates,
     required String narrativeSummary,
   }) = _RegionSummary;
 

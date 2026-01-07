@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../common/async_value_widget.dart';
 import 'region_overview_controller.dart';
 import '../../core/theme/app_theme.dart';
@@ -25,7 +26,19 @@ class _RegionOverviewScreenState extends ConsumerState<RegionOverviewScreen> {
     ));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Region Overview')),
+      appBar: AppBar(
+        title: const Text('Region Overview'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/home');
+            }
+          },
+        ),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(

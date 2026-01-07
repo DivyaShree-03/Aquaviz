@@ -10,7 +10,8 @@ part 'get_station_detail.g.dart';
 
 @riverpod
 GetStationDetail getStationDetail(Ref ref) {
-  throw UnimplementedError('Provider will be overridden in Data Layer');
+  final repository = ref.watch(stationRepositoryProvider);
+  return GetStationDetail(repository);
 }
 
 class GetStationDetail {

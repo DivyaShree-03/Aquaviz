@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../domain/entities/region_summary.dart';
+import '../../domain/entities/critical_state.dart';
 
 part 'region_model.freezed.dart';
 part 'region_model.g.dart';
@@ -17,6 +18,9 @@ class RegionModel with _$RegionModel {
     required double percentageWarning,
     required double percentageNormal,
     required String overallTrend,
+    required double averageGWLevel,
+    required int criticalDistrictsCount,
+    required List<CriticalState> topCriticalStates,
     required String narrativeSummary,
   }) = _RegionModel;
 
@@ -33,6 +37,9 @@ class RegionModel with _$RegionModel {
       percentageWarning: percentageWarning,
       percentageNormal: percentageNormal,
       overallTrend: overallTrend,
+      averageGWLevel: averageGWLevel,
+      criticalDistrictsCount: criticalDistrictsCount,
+      topCriticalStates: topCriticalStates,
       narrativeSummary: narrativeSummary,
     );
   }

@@ -12,4 +12,5 @@ class AppConfig {
 
   // Feature Flags
   static const bool enableLogging = true;
+  static const bool useMockData = true;
 }

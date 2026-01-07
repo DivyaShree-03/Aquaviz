@@ -12,7 +12,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
 
     // Verify that the login screen is displayed
-    expect(find.text('NOVA'), findsOneWidget);
+    expect(find.text('Aquaviz'), findsOneWidget);
     expect(find.byType(TextFormField),
         findsNWidgets(2)); // Email and Password fields
     expect(find.byType(ElevatedButton), findsOneWidget); // Login button

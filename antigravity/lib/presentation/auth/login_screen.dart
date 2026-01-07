@@ -54,6 +54,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final success = await ref.read(loginControllerProvider.notifier).login(
             _emailController.text.trim(),
             _passwordController.text,
+            rememberMe: _rememberMe,
           );
 
       if (success && mounted) {
@@ -63,21 +64,66 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _handleGoogleLogin() async {
-    // Google Sign-In removed - show message
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Google Sign-In not configured')),
-      );
+    final success =
+        await ref.read(loginControllerProvider.notifier).loginWithGoogle();
+
+    if (success && mounted) {
+      context.go('/home');
     }
   }
 
   Future<void> _handleAppleLogin() async {
-    // Apple Sign-In removed - show message
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Apple Sign-In not configured')),
-      );
+    final success =
+        await ref.read(loginControllerProvider.notifier).loginWithApple();
+
+    if (success && mounted) {
+      context.go('/home');
     }
+  }
+
+  void _showForgotPasswordDialog(BuildContext context) {
+    final emailController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset Password'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Enter your email to receive a reset link.'),
+            const SizedBox(height: 16),
+            CustomTextField(
+              controller: emailController,
+              label: 'Email',
+              hint: 'Enter your email',
+              prefixIcon: Icons.email_outlined,
+              keyboardType: TextInputType.emailAddress,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (emailController.text.isNotEmpty) {
+                // Mock sending reset link
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Reset link sent to ${emailController.text}'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              }
+            },
+            child: const Text('Send Link'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -113,7 +159,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: AppTheme.spacingM),
                   RepaintBoundary(
                     child: Text(
-                      'NOVA',
+                      'Aquaviz',
                       style: theme.textTheme.headlineLarge?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -126,7 +172,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: AppTheme.spacingS),
                   RepaintBoundary(
                     child: Text(
-                      'Groundwater Intelligence Platform',
+                      'Track.Forecast.Conserve',
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: Colors.white.withValues(alpha: 0.9),
                       ),
@@ -177,10 +223,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             const SizedBox(height: AppTheme.spacingM),
 
                             // Remember Me & Forgot Password
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8.0, // Gap between elements
                               children: [
                                 Row(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Checkbox(
                                       value: _rememberMe,
@@ -189,18 +238,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           _rememberMe = value ?? false;
                                         });
                                       },
+                                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap, 
                                     ),
                                     const Text('Remember me'),
                                   ],
                                 ),
                                 TextButton(
                                   onPressed: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                            'Forgot password feature coming soon'),
-                                      ),
-                                    );
+                                    _showForgotPasswordDialog(context);
                                   },
                                   child: const Text('Forgot Password?'),
                                 ),
@@ -311,25 +356,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        "Don't have an account? ",
+                        'Don\'t have an account?',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
-                        ),
+                            color: Colors.white.withValues(alpha: 0.9)),
                       ),
                       TextButton(
-                        onPressed: () {
-                          context.go('/signup');
-                        },
-                        child: const Text(
-                          'Sign Up',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        onPressed: () => context.push('/signup'),
+                        child: const Text('Sign Up',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white)),
                       ),
                     ],
-                  ).animate().fadeIn(delay: 1000.ms),
+                  ).animate().fadeIn(delay: 800.ms),
+                  const SizedBox(height: AppTheme.spacingL),
                 ],
               ),
             ),

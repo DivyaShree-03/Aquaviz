@@ -38,6 +38,7 @@ class AppDrawer extends ConsumerWidget {
                   route: '/map',
                   currentRoute: currentRoute,
                 ),
+                /*
                 _buildNavItem(
                   context: context,
                   icon: Icons.sensors,
@@ -52,6 +53,7 @@ class AppDrawer extends ConsumerWidget {
                   route: '/regions',
                   currentRoute: currentRoute,
                 ),
+                */
                 const Divider(),
                 _buildNavItem(
                   context: context,

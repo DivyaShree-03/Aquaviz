@@ -6,7 +6,7 @@ part of 'station_repository_impl.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$stationRepositoryHash() => r'eda1bb2970f03cf27ee9c467debd7977b5a6b44e';
+String _$stationRepositoryHash() => r'b6654219ce1405c47379be3e4a48eb5d1e4b1c20';
 
 /// See also [stationRepository].
 @ProviderFor(stationRepository)

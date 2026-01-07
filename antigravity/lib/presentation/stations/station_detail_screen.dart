@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../common/async_value_widget.dart';
 import 'station_detail_controller.dart';
 import '../../core/theme/app_theme.dart';
@@ -18,7 +19,19 @@ class StationDetailScreen extends ConsumerWidget {
     final timeSeriesAsync = ref.watch(stationTimeSeriesProvider(stationId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Station Details')),
+      appBar: AppBar(
+        title: const Text('Station Details'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/home');
+            }
+          },
+        ),
+      ),
       body: AsyncValueWidget(
         value: stationAsync,
         data: (station) {

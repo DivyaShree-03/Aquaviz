@@ -22,7 +22,7 @@ final initialRouteProvider = AutoDisposeFutureProvider<String>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef InitialRouteRef = AutoDisposeFutureProviderRef<String>;
-String _$goRouterHash() => r'c7a55014dbedbd278f23fcbce24ab6b493e931dd';
+String _$goRouterHash() => r'bb7230be8d478dfb7d765f5d83d934cbea6f3ab2';
 
 /// See also [goRouter].
 @ProviderFor(goRouter)

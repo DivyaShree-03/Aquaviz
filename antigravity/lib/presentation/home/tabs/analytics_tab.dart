@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../common/widgets/custom_card.dart';
+import '../../../data/datasources/groundwater_remote_data_source.dart';
 
 class AnalyticsTab extends ConsumerStatefulWidget {
   const AnalyticsTab({super.key});
@@ -12,7 +13,118 @@ class AnalyticsTab extends ConsumerStatefulWidget {
 }
 
 class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
-  int _selectedPeriod = 0; // 0: Week, 1: Month, 2: Year
+  // State Management
+  String? _selectedState;
+  String? _selectedDistrict;
+  
+  // Data States
+  bool _isLoading = false;
+  bool _isLoadingLocations = true;
+  Map<String, List<String>> _locations = {};
+  
+  String? _weeklyImageUrl;
+  String? _monthlyImageUrl;
+  String? _sensSlopeImageUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchLocations();
+  }
+
+  Future<void> _fetchLocations() async {
+    try {
+      final dataSource = ref.read(groundwaterRemoteDataSourceProvider);
+      final locations = await dataSource.getLocations();
+      
+      if (mounted) {
+        setState(() {
+          _locations = locations;
+          _isLoadingLocations = false;
+          
+          // Set initial values if available
+          if (_locations.isNotEmpty) {
+             _selectedState = _locations.keys.first;
+             if (_locations[_selectedState] != null && _locations[_selectedState]!.isNotEmpty) {
+               _selectedDistrict = _locations[_selectedState]!.first;
+             }
+             // Fetch trends once initial location is set
+             _fetchTrendData();
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoadingLocations = false);
+    }
+  }
+
+  Future<void> _fetchTrendData() async {
+    if (_selectedState == null || _selectedDistrict == null) return;
+
+    setState(() => _isLoading = true);
+    final state = _selectedState!;
+    final district = _selectedDistrict!;
+
+    // Hardcoded local assets for Ariyalur and Madurai
+    if (state == 'Tamil Nadu' && district == 'Ariyalur') {
+      setState(() {
+        _weeklyImageUrl = 'ASSET:assets/images/graphs/ariyalur_weekly.jpg';
+        _monthlyImageUrl = 'ASSET:assets/images/graphs/ariyalur_monthly.jpg';
+        _sensSlopeImageUrl = 'ASSET:assets/images/graphs/ariyalur_sens_slope.jpg';
+        _isLoading = false;
+      });
+      return;
+    } else if (state == 'Tamil Nadu' && district == 'Madurai') {
+      setState(() {
+        _weeklyImageUrl = 'ASSET:assets/images/graphs/madurai_weekly.jpg';
+        _monthlyImageUrl = 'ASSET:assets/images/graphs/madurai_monthly.jpg';
+        _sensSlopeImageUrl = 'ASSET:assets/images/graphs/ariyalur_sens_slope.jpg'; // Using Ariyalur sens slope as placeholder
+        _isLoading = false;
+      });
+      return;
+    }
+
+    try {
+      final dataSource = ref.read(groundwaterRemoteDataSourceProvider);
+      final results = await Future.wait([
+        dataSource.getWeeklyTrend(state, district),
+        dataSource.getMonthlyTrend(state, district),
+        dataSource.getSensSlopeTrend(state, district),
+      ]);
+      
+      if (mounted) {
+        setState(() {
+          _weeklyImageUrl = results[0];
+          _monthlyImageUrl = results[1];
+          _sensSlopeImageUrl = results[2];
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  // Dropdown Handlers
+  void _onStateChanged(String? newState) {
+    if (newState != null && newState != _selectedState) {
+      setState(() {
+        _selectedState = newState;
+        // Reset district to first available in new state
+        _selectedDistrict = _locations[newState]?.first;
+        _fetchTrendData();
+      });
+    }
+  }
+
+  void _onDistrictChanged(String? newDistrict) {
+    if (newDistrict != null && newDistrict != _selectedDistrict) {
+      setState(() {
+        _selectedDistrict = newDistrict;
+        _fetchTrendData();
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,338 +133,235 @@ class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Analytics',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
           const SizedBox(height: AppTheme.spacingM),
 
-          // Period Selector
-          CustomCard(
-            type: CustomCardType.glassmorphic,
-            padding: const EdgeInsets.all(AppTheme.spacingS),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _PeriodButton(
-                    label: 'Week',
-                    isSelected: _selectedPeriod == 0,
-                    onTap: () => setState(() => _selectedPeriod = 0),
+          // Dropdowns Section
+          if (_isLoadingLocations)
+             const Center(child: Padding(
+               padding: EdgeInsets.all(20.0),
+               child: CircularProgressIndicator(),
+             ))
+          else if (_locations.isEmpty)
+             const Center(child: Text('No locations available'))
+          else
+            CustomCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildDropdown(
+                    context,
+                    label: 'Select State',
+                    value: _selectedState,
+                    items: _locations.keys.toList(),
+                    onChanged: _onStateChanged,
                   ),
-                ),
-                const SizedBox(width: AppTheme.spacingS),
-                Expanded(
-                  child: _PeriodButton(
-                    label: 'Month',
-                    isSelected: _selectedPeriod == 1,
-                    onTap: () => setState(() => _selectedPeriod = 1),
-                  ),
-                ),
-                const SizedBox(width: AppTheme.spacingS),
-                Expanded(
-                  child: _PeriodButton(
-                    label: 'Year',
-                    isSelected: _selectedPeriod == 2,
-                    onTap: () => setState(() => _selectedPeriod = 2),
-                  ),
-                ),
-              ],
+                  const SizedBox(height: AppTheme.spacingM),
+                  if (_selectedState != null)
+                    _buildDropdown(
+                      context,
+                      label: 'Select District',
+                      value: _selectedDistrict,
+                      items: _locations[_selectedState] ?? [],
+                      onChanged: _onDistrictChanged,
+                    ),
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: AppTheme.spacingL),
 
-          // Water Level Trend Chart
-          CustomCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          if (_isLoading)
+            const Center(child: CircularProgressIndicator())
+          else if (_selectedState != null && _selectedDistrict != null)
+            Column(
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.show_chart,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    const SizedBox(width: AppTheme.spacingS),
-                    Text(
-                      'Water Level Trends',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                  ],
+                _buildImageCard(
+                  context,
+                  title: '7 Day Trend Analysis',
+                  subtitle: 'Short-term weekly variations in groundwater levels.',
+                  imageUrl: _weeklyImageUrl,
+                  // Cache buster if needed, but simple network image for now
                 ),
                 const SizedBox(height: AppTheme.spacingL),
-                SizedBox(
-                  height: 200,
-                  child: LineChart(
-                    _getLineChartData(context),
-                  ),
+                
+                _buildImageCard(
+                  context,
+                  title: 'Monthly Trend Analysis',
+                  subtitle: 'Month-wise groundwater levels for multiple years.',
+                  imageUrl: _monthlyImageUrl,
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppTheme.spacingL),
+                const SizedBox(height: AppTheme.spacingL),
 
-          // Regional Distribution
-          CustomCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.pie_chart,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    const SizedBox(width: AppTheme.spacingS),
-                    Text(
-                      'Regional Distribution',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                  ],
+                _buildImageCard(
+                  context,
+                  title: 'Trend Sens Slope Analysis',
+                  subtitle: 'Long-term trend detection using Sen\'s Slope method.',
+                  imageUrl: _sensSlopeImageUrl,
                 ),
-                const SizedBox(height: AppTheme.spacingL),
-                SizedBox(
-                  height: 200,
-                  child: PieChart(
-                    _getPieChartData(),
-                  ),
-                ),
-                const SizedBox(height: AppTheme.spacingL),
-                _buildLegend(context),
               ],
             ),
-          ),
         ],
       ),
     );
   }
 
-  LineChartData _getLineChartData(BuildContext context) {
-    return LineChartData(
-      gridData: FlGridData(
-        show: true,
-        drawVerticalLine: false,
-        horizontalInterval: 1,
-        getDrawingHorizontalLine: (value) {
-          return FlLine(
-            color: Theme.of(context).dividerColor.withValues(alpha: 0.2),
-            strokeWidth: 1,
-          );
-        },
+  Widget _buildImageCard(BuildContext context, {required String title, required String subtitle, required String? imageUrl}) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+         boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withValues(alpha: 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      titlesData: FlTitlesData(
-        show: true,
-        rightTitles:
-            const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        bottomTitles: AxisTitles(
-          sideTitles: SideTitles(
-            showTitles: true,
-            reservedSize: 30,
-            interval: 1,
-            getTitlesWidget: (value, meta) {
-              const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-              if (value.toInt() >= 0 && value.toInt() < labels.length) {
-                return Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
-                  child: Text(
-                    labels[value.toInt()],
-                    style: const TextStyle(fontSize: 10),
+      padding: const EdgeInsets.all(AppTheme.spacingM),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+          ),
+          const SizedBox(height: 16),
+          // Image Container
+          Container(
+             width: double.infinity,
+             height: 250, 
+             decoration: BoxDecoration(
+               borderRadius: BorderRadius.circular(16),
+               color: Colors.grey.shade50,
+               border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+             ),
+             child: imageUrl == 'SERVER_ERROR'
+                ? const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.cloud_off, color: Colors.orange, size: 40),
+                        SizedBox(height: 8),
+                        Text('Server temporarily unavailable', 
+                          style: TextStyle(color: Colors.orange, fontWeight: FontWeight.w500)),
+                        SizedBox(height: 4),
+                        Text('Please try again later', 
+                          style: TextStyle(color: Colors.grey, fontSize: 12)),
+                      ],
+                    ),
+                  )
+                : imageUrl != null && imageUrl.startsWith('ASSET:')
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset(
+                      imageUrl.replaceFirst('ASSET:', ''), 
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.broken_image, color: Colors.grey, size: 40),
+                            const SizedBox(height: 8),
+                            Text('Failed to load local graph', 
+                              style: const TextStyle(color: Colors.grey, fontSize: 10),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                : imageUrl != null 
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.network(
+                      imageUrl, 
+                      fit: BoxFit.contain,
+                      headers: const {
+                        'ngrok-skip-browser-warning': 'true',
+                      },
+                      errorBuilder: (context, error, stackTrace) => Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.broken_image, color: Colors.grey, size: 40),
+                            const SizedBox(height: 8),
+                            Text('Failed to load graph: ${error.toString().length > 50 ? error.toString().substring(0, 50) : error.toString()}...', 
+                              style: const TextStyle(color: Colors.grey, fontSize: 10),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return const Center(child: CircularProgressIndicator());
+                      },
+                    ),
+                  )
+                : const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.image_not_supported, color: Colors.grey, size: 40),
+                        SizedBox(height: 8),
+                        Text('Graph not available for this region', style: TextStyle(color: Colors.grey)),
+                      ],
+                    ),
                   ),
-                );
-              }
-              return const Text('');
-            },
           ),
-        ),
-        leftTitles: AxisTitles(
-          sideTitles: SideTitles(
-            showTitles: true,
-            interval: 1,
-            reservedSize: 40,
-            getTitlesWidget: (value, meta) {
-              return Text(
-                '${value.toInt()}m',
-                style: const TextStyle(fontSize: 10),
-              );
-            },
-          ),
-        ),
+        ],
       ),
-      borderData: FlBorderData(show: false),
-      minX: 0,
-      maxX: 6,
-      minY: 0,
-      maxY: 6,
-      lineBarsData: [
-        LineChartBarData(
-          spots: const [
-            FlSpot(0, 3),
-            FlSpot(1, 2.8),
-            FlSpot(2, 3.2),
-            FlSpot(3, 2.5),
-            FlSpot(4, 3.5),
-            FlSpot(5, 3.1),
-            FlSpot(6, 4),
-          ],
-          isCurved: true,
-          gradient: LinearGradient(
-            colors: [
-              Theme.of(context).colorScheme.primary,
-              Theme.of(context).colorScheme.secondary,
-            ],
+    );
+  }
+  
+  Widget _buildDropdown(
+    BuildContext context, {
+    required String label,
+    required String? value,
+    required List<String> items,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Colors.grey[700],
+              ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: Colors.grey.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+            border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
           ),
-          barWidth: 3,
-          isStrokeCapRound: true,
-          dotData: const FlDotData(show: false),
-          belowBarData: BarAreaData(
-            show: true,
-            gradient: LinearGradient(
-              colors: [
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-                Theme.of(context).colorScheme.secondary.withValues(alpha: 0.0),
-              ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: value,
+              isExpanded: true,
+              icon: const Icon(Icons.keyboard_arrow_down),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+              items: items.map((String item) {
+                return DropdownMenuItem<String>(
+                  value: item,
+                  child: Text(item),
+                );
+              }).toList(),
+              onChanged: onChanged,
             ),
           ),
         ),
-      ],
-    );
-  }
-
-  PieChartData _getPieChartData() {
-    return PieChartData(
-      sectionsSpace: 0,
-      centerSpaceRadius: 40,
-      sections: [
-        PieChartSectionData(
-          color: Colors.blue,
-          value: 40,
-          title: '40%',
-          radius: 50,
-          titleStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        PieChartSectionData(
-          color: Colors.green,
-          value: 30,
-          title: '30%',
-          radius: 50,
-          titleStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        PieChartSectionData(
-          color: Colors.orange,
-          value: 15,
-          title: '15%',
-          radius: 50,
-          titleStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        PieChartSectionData(
-          color: Colors.red,
-          value: 15,
-          title: '15%',
-          radius: 50,
-          titleStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLegend(BuildContext context) {
-    return const Wrap(
-      spacing: AppTheme.spacingM,
-      runSpacing: AppTheme.spacingS,
-      children: [
-        _LegendItem(color: Colors.blue, label: 'North'),
-        _LegendItem(color: Colors.green, label: 'South'),
-        _LegendItem(color: Colors.orange, label: 'East'),
-        _LegendItem(color: Colors.red, label: 'West'),
-      ],
-    );
-  }
-}
-
-class _PeriodButton extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _PeriodButton({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingS),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? Theme.of(context).colorScheme.primary
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected
-                ? Colors.white
-                : Theme.of(context).textTheme.bodyMedium?.color,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LegendItem extends StatelessWidget {
-  final Color color;
-  final String label;
-
-  const _LegendItem({required this.color, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-        const SizedBox(width: AppTheme.spacingXS),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

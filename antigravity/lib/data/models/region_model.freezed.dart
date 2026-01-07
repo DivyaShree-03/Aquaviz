@@ -28,6 +28,10 @@ mixin _$RegionModel {
   double get percentageWarning => throw _privateConstructorUsedError;
   double get percentageNormal => throw _privateConstructorUsedError;
   String get overallTrend => throw _privateConstructorUsedError;
+  double get averageGWLevel => throw _privateConstructorUsedError;
+  int get criticalDistrictsCount => throw _privateConstructorUsedError;
+  List<CriticalState> get topCriticalStates =>
+      throw _privateConstructorUsedError;
   String get narrativeSummary => throw _privateConstructorUsedError;
 
   /// Serializes this RegionModel to a JSON map.
@@ -55,6 +59,9 @@ abstract class $RegionModelCopyWith<$Res> {
       double percentageWarning,
       double percentageNormal,
       String overallTrend,
+      double averageGWLevel,
+      int criticalDistrictsCount,
+      List<CriticalState> topCriticalStates,
       String narrativeSummary});
 }
 
@@ -81,6 +88,9 @@ class _$RegionModelCopyWithImpl<$Res, $Val extends RegionModel>
     Object? percentageWarning = null,
     Object? percentageNormal = null,
     Object? overallTrend = null,
+    Object? averageGWLevel = null,
+    Object? criticalDistrictsCount = null,
+    Object? topCriticalStates = null,
     Object? narrativeSummary = null,
   }) {
     return _then(_value.copyWith(
@@ -116,6 +126,18 @@ class _$RegionModelCopyWithImpl<$Res, $Val extends RegionModel>
           ? _value.overallTrend
           : overallTrend // ignore: cast_nullable_to_non_nullable
               as String,
+      averageGWLevel: null == averageGWLevel
+          ? _value.averageGWLevel
+          : averageGWLevel // ignore: cast_nullable_to_non_nullable
+              as double,
+      criticalDistrictsCount: null == criticalDistrictsCount
+          ? _value.criticalDistrictsCount
+          : criticalDistrictsCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      topCriticalStates: null == topCriticalStates
+          ? _value.topCriticalStates
+          : topCriticalStates // ignore: cast_nullable_to_non_nullable
+              as List<CriticalState>,
       narrativeSummary: null == narrativeSummary
           ? _value.narrativeSummary
           : narrativeSummary // ignore: cast_nullable_to_non_nullable
@@ -141,6 +163,9 @@ abstract class _$$RegionModelImplCopyWith<$Res>
       double percentageWarning,
       double percentageNormal,
       String overallTrend,
+      double averageGWLevel,
+      int criticalDistrictsCount,
+      List<CriticalState> topCriticalStates,
       String narrativeSummary});
 }
 
@@ -165,6 +190,9 @@ class __$$RegionModelImplCopyWithImpl<$Res>
     Object? percentageWarning = null,
     Object? percentageNormal = null,
     Object? overallTrend = null,
+    Object? averageGWLevel = null,
+    Object? criticalDistrictsCount = null,
+    Object? topCriticalStates = null,
     Object? narrativeSummary = null,
   }) {
     return _then(_$RegionModelImpl(
@@ -200,6 +228,18 @@ class __$$RegionModelImplCopyWithImpl<$Res>
           ? _value.overallTrend
           : overallTrend // ignore: cast_nullable_to_non_nullable
               as String,
+      averageGWLevel: null == averageGWLevel
+          ? _value.averageGWLevel
+          : averageGWLevel // ignore: cast_nullable_to_non_nullable
+              as double,
+      criticalDistrictsCount: null == criticalDistrictsCount
+          ? _value.criticalDistrictsCount
+          : criticalDistrictsCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      topCriticalStates: null == topCriticalStates
+          ? _value._topCriticalStates
+          : topCriticalStates // ignore: cast_nullable_to_non_nullable
+              as List<CriticalState>,
       narrativeSummary: null == narrativeSummary
           ? _value.narrativeSummary
           : narrativeSummary // ignore: cast_nullable_to_non_nullable
@@ -220,8 +260,12 @@ class _$RegionModelImpl extends _RegionModel {
       required this.percentageWarning,
       required this.percentageNormal,
       required this.overallTrend,
+      required this.averageGWLevel,
+      required this.criticalDistrictsCount,
+      required final List<CriticalState> topCriticalStates,
       required this.narrativeSummary})
-      : super._();
+      : _topCriticalStates = topCriticalStates,
+        super._();
 
   factory _$RegionModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$RegionModelImplFromJson(json);
@@ -243,11 +287,24 @@ class _$RegionModelImpl extends _RegionModel {
   @override
   final String overallTrend;
   @override
+  final double averageGWLevel;
+  @override
+  final int criticalDistrictsCount;
+  final List<CriticalState> _topCriticalStates;
+  @override
+  List<CriticalState> get topCriticalStates {
+    if (_topCriticalStates is EqualUnmodifiableListView)
+      return _topCriticalStates;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_topCriticalStates);
+  }
+
+  @override
   final String narrativeSummary;
 
   @override
   String toString() {
-    return 'RegionModel(regionType: $regionType, regionName: $regionName, stationCount: $stationCount, stationsOnline: $stationsOnline, percentageCritical: $percentageCritical, percentageWarning: $percentageWarning, percentageNormal: $percentageNormal, overallTrend: $overallTrend, narrativeSummary: $narrativeSummary)';
+    return 'RegionModel(regionType: $regionType, regionName: $regionName, stationCount: $stationCount, stationsOnline: $stationsOnline, percentageCritical: $percentageCritical, percentageWarning: $percentageWarning, percentageNormal: $percentageNormal, overallTrend: $overallTrend, averageGWLevel: $averageGWLevel, criticalDistrictsCount: $criticalDistrictsCount, topCriticalStates: $topCriticalStates, narrativeSummary: $narrativeSummary)';
   }
 
   @override
@@ -271,6 +328,12 @@ class _$RegionModelImpl extends _RegionModel {
                 other.percentageNormal == percentageNormal) &&
             (identical(other.overallTrend, overallTrend) ||
                 other.overallTrend == overallTrend) &&
+            (identical(other.averageGWLevel, averageGWLevel) ||
+                other.averageGWLevel == averageGWLevel) &&
+            (identical(other.criticalDistrictsCount, criticalDistrictsCount) ||
+                other.criticalDistrictsCount == criticalDistrictsCount) &&
+            const DeepCollectionEquality()
+                .equals(other._topCriticalStates, _topCriticalStates) &&
             (identical(other.narrativeSummary, narrativeSummary) ||
                 other.narrativeSummary == narrativeSummary));
   }
@@ -287,6 +350,9 @@ class _$RegionModelImpl extends _RegionModel {
       percentageWarning,
       percentageNormal,
       overallTrend,
+      averageGWLevel,
+      criticalDistrictsCount,
+      const DeepCollectionEquality().hash(_topCriticalStates),
       narrativeSummary);
 
   /// Create a copy of RegionModel
@@ -315,6 +381,9 @@ abstract class _RegionModel extends RegionModel {
       required final double percentageWarning,
       required final double percentageNormal,
       required final String overallTrend,
+      required final double averageGWLevel,
+      required final int criticalDistrictsCount,
+      required final List<CriticalState> topCriticalStates,
       required final String narrativeSummary}) = _$RegionModelImpl;
   const _RegionModel._() : super._();
 
@@ -337,6 +406,12 @@ abstract class _RegionModel extends RegionModel {
   double get percentageNormal;
   @override
   String get overallTrend;
+  @override
+  double get averageGWLevel;
+  @override
+  int get criticalDistrictsCount;
+  @override
+  List<CriticalState> get topCriticalStates;
   @override
   String get narrativeSummary;
 

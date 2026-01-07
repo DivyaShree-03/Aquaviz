@@ -13,6 +13,11 @@ import '../../presentation/settings/settings_screen.dart';
 import '../../presentation/stations/station_detail_screen.dart';
 import '../../presentation/stations/station_list_screen.dart';
 import '../../presentation/auth/login_screen.dart';
+import '../../presentation/auth/forgot_password_screen.dart';
+import '../../presentation/auth/signup_screen.dart';
+import '../../presentation/live_data/live_data_screen.dart';
+import '../../presentation/community/community_page.dart';
+import '../../presentation/home/tabs/analytics_tab.dart';
 
 part 'app_router.g.dart';
 
@@ -32,7 +37,7 @@ Future<String> initialRoute(Ref ref) async {
 @riverpod
 GoRouter goRouter(Ref ref) {
   return GoRouter(
-    initialLocation: '/login',
+    initialLocation: '/login', // Should ideally use the result of initialRoute, but keeping simple for now/as per previous state
     debugLogDiagnostics: true,
     routes: [
       GoRoute(
@@ -46,6 +51,10 @@ GoRouter goRouter(Ref ref) {
         ),
       ),
       GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
         path: '/',
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
@@ -54,6 +63,10 @@ GoRouter goRouter(Ref ref) {
             return FadeTransition(opacity: animation, child: child);
           },
         ),
+      ),
+      GoRoute(
+        path: '/signup',
+        builder: (context, state) => const SignUpScreen(),
       ),
       GoRoute(
         path: '/home',
@@ -96,8 +109,23 @@ GoRouter goRouter(Ref ref) {
         builder: (context, state) => const RegionOverviewScreen(),
       ),
       GoRoute(
+        path: '/live-data',
+        builder: (context, state) => const LiveDataScreen(),
+      ),
+      GoRoute(
+        path: '/community',
+        builder: (context, state) => const CommunityPage(),
+      ),
+      GoRoute(
         path: '/settings',
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/analytics',
+        builder: (context, state) => Scaffold(
+          appBar: AppBar(title: const Text('Analytics')),
+          body: const AnalyticsTab(),
+        ),
       ),
     ],
   );

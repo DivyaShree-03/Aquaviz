@@ -8,6 +8,8 @@ import 'tabs/analytics_tab.dart';
 import 'tabs/profile_tab.dart';
 import '../map/map_screen.dart';
 import '../stations/station_list_screen.dart';
+import 'widgets/live_data_section.dart';
+import '../community/community_page.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -22,15 +24,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final List<Widget> _tabs = const [
     DashboardTab(),
     MapScreen(),
-    StationListScreen(),
+    SingleChildScrollView(
+      padding: EdgeInsets.all(AppTheme.spacingM),
+      child: LiveDataSection(),
+    ),
+    // StationListScreen(), // Removed from bottom nav but keeping import
+    CommunityPage(),
     AnalyticsTab(),
     ProfileTab(),
   ];
 
   final List<String> _tabTitles = const [
-    'Dashboard',
+    'Aquaviz',
     'Map',
-    'Stations',
+    'Live Data',
+    // 'Stations',
+    'Community',
     'Analytics',
     'Profile',
   ];
@@ -99,7 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             BottomNavigationBarItem(
               icon: Icon(Icons.dashboard_outlined),
               activeIcon: Icon(Icons.dashboard),
-              label: 'Dashboard',
+              label: 'Aquaviz',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.map_outlined),
@@ -107,9 +116,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               label: 'Map',
             ),
             BottomNavigationBarItem(
+              icon: Icon(Icons.insights_outlined),
+              activeIcon: Icon(Icons.insights),
+              label: 'Live Data',
+            ),
+            /*
+            BottomNavigationBarItem(
               icon: Icon(Icons.sensors_outlined),
               activeIcon: Icon(Icons.sensors),
               label: 'Stations',
+            ),
+            */
+            BottomNavigationBarItem(
+              icon: Icon(Icons.people_outline),
+              activeIcon: Icon(Icons.people),
+              label: 'Community',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.analytics_outlined),
@@ -124,17 +145,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
       ),
-      floatingActionButton: _currentIndex == 0
-          ? FloatingActionButton.extended(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Quick action coming soon')),
-                );
-              },
-              icon: const Icon(Icons.add),
-              label: const Text('Quick Add'),
-            )
-          : null,
+
     );
   }
 }

@@ -13,6 +13,6 @@ void main() {
 
     // Verify that we are on the login screen (or onboarding)
     // Checking for NOVA title
-    expect(find.text('NOVA'), findsOneWidget);
+    expect(find.text('Aquaviz'), findsOneWidget);
   });
 }

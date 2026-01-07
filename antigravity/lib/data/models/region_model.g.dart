@@ -16,6 +16,11 @@ _$RegionModelImpl _$$RegionModelImplFromJson(Map<String, dynamic> json) =>
       percentageWarning: (json['percentageWarning'] as num).toDouble(),
       percentageNormal: (json['percentageNormal'] as num).toDouble(),
       overallTrend: json['overallTrend'] as String,
+      averageGWLevel: (json['averageGWLevel'] as num).toDouble(),
+      criticalDistrictsCount: (json['criticalDistrictsCount'] as num).toInt(),
+      topCriticalStates: (json['topCriticalStates'] as List<dynamic>)
+          .map((e) => CriticalState.fromJson(e as Map<String, dynamic>))
+          .toList(),
       narrativeSummary: json['narrativeSummary'] as String,
     );
 
@@ -29,5 +34,8 @@ Map<String, dynamic> _$$RegionModelImplToJson(_$RegionModelImpl instance) =>
       'percentageWarning': instance.percentageWarning,
       'percentageNormal': instance.percentageNormal,
       'overallTrend': instance.overallTrend,
+      'averageGWLevel': instance.averageGWLevel,
+      'criticalDistrictsCount': instance.criticalDistrictsCount,
+      'topCriticalStates': instance.topCriticalStates,
       'narrativeSummary': instance.narrativeSummary,
     };

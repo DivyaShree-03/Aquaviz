@@ -34,6 +34,16 @@ class _StationListScreenState extends ConsumerState<StationListScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Stations'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/home');
+            }
+          },
+        ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(70),
           child: Padding(
