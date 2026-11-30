@@ -24,20 +24,20 @@ part 'app_router.g.dart';
 @riverpod
 Future<String> initialRoute(Ref ref) async {
   final appState = ref.read(appStateProvider.notifier);
-  final isAuth =
-      (await SharedPreferences.getInstance()).getBool('is_authenticated') ??
-          false;
+  // final isAuth =
+      // (await SharedPreferences.getInstance()).getBool('is_authenticated') ??
+          // false;
   final isOnboardingCompleted = await appState.isOnboardingCompleted();
 
   if (!isOnboardingCompleted) return '/';
-  if (!isAuth) return '/login';
+  // if (!isAuth) return '/login';
   return '/home';
 }
 
 @riverpod
 GoRouter goRouter(Ref ref) {
   return GoRouter(
-    initialLocation: '/login', // Should ideally use the result of initialRoute, but keeping simple for now/as per previous state
+    initialLocation: '/home',
     debugLogDiagnostics: true,
     routes: [
       GoRoute(
