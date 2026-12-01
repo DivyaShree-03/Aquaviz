@@ -38,39 +38,11 @@ flutter pub get
 flutter pub run build_runner build --delete-conflicting-outputs
 ```
 
-### 3. ⚠️ Google Maps API Key (Optional for MVP)
+### 3. ✅ Maps: No API Key Needed
 
-The map will work but won't show satellite imagery without an API key.
-
-**To add API key:**
-
-**Android** (`android/app/src/main/AndroidManifest.xml`):
-```xml
-<manifest ...>
-  <application ...>
-    <meta-data
-        android:name="com.google.android.geo.API_KEY"
-        android:value="YOUR_KEY_HERE"/>
-  </application>
-</manifest>
-```
-
-**iOS** (`ios/Runner/AppDelegate.swift`):
-```swift
-import GoogleMaps
-
-@main
-@objc class AppDelegate: FlutterAppDelegate {
-  override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    GMSServices.provideAPIKey("YOUR_KEY_HERE")
-    GeneratedPluginRegistrant.register(with: self)
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
-}
-```
+The map runs on OpenStreetMap via `flutter_map`, with marker clustering for
+the 5,200+ DWL stations. It is free and open-source - no Google Maps API key,
+no billing account, nothing to configure on Android or iOS.
 
 ## 🎯 What You Can Do Now
 
@@ -90,7 +62,7 @@ import GoogleMaps
 Screens:
   / (root)              → Onboarding & Role Selection
   /home                 → Dashboard with metrics
-  /map                  → Google Maps with stations
+  /map                  → OpenStreetMap with stations
   /stations             → Searchable station list
   /stations/:id         → Detail view with chart
   /regions              → Regional analytics
@@ -116,8 +88,7 @@ Screens:
 
 ### Issue: Map doesn't show
 **Solution**: 
-- Map markers will still work
-- Add Google Maps API key (see above)
+- Check the device/emulator has internet access (tiles load from OpenStreetMap)
 - Or test other features first
 
 ## 📱 Recommended Testing Order
@@ -147,7 +118,7 @@ Screens:
 - ✅ Station search
 - ✅ Charts (FL Chart)
 - ✅ State management (Riverpod)
-- ⚠️ Google Maps (needs API key)
+- ✅ Map (OpenStreetMap, no API key needed)
 
 ## 🐛 Known Minor Issues
 

@@ -7,7 +7,7 @@ A production-ready Flutter application for real-time groundwater monitoring and 
 ### Implemented MVP Features
 - ✅ **Role-Based Onboarding** - Select user role (Researcher/Planner/Policymaker)
 - ✅ **Home Dashboard** - Key metrics, trends, and quick navigation
-- ✅ **Interactive Map** - Google Maps with color-coded station markers
+- ✅ **Interactive Map** - OpenStreetMap with clustered, color-coded station markers
 - ✅ **Station Management** - Searchable list with filters (state, district, status)
 - ✅ **Detailed Analytics** - Station details with time-series charts (6-month trends)
 - ✅ **Regional Overview** - State/District aggregated statistics with pie charts
@@ -30,7 +30,7 @@ lib/
 - **Navigation**: GoRouter
 - **Networking**: Dio with interceptors
 - **Data Serialization**: Freezed + JSON Serializable
-- **Maps**: Google Maps Flutter
+- **Maps**: flutter_map (OpenStreetMap) with marker clustering
 - **Charts**: FL Chart
 - **Local Storage**: SharedPreferences, SQLite ready
 - **Functional Programming**: FPDart (Either for error handling)
@@ -62,7 +62,7 @@ antigravity/
 │       ├── common/                  # Shared widgets
 │       ├── onboarding/              # Role selection
 │       ├── home/                    # Dashboard
-│       ├── map/                     # Google Maps view
+│       ├── map/                     # OpenStreetMap view
 │       ├── stations/                # List & detail screens
 │       ├── regions/                 # Regional overview
 │       └── settings/                # App settings
@@ -77,7 +77,7 @@ antigravity/
 - Flutter SDK 3.x or higher
 - Dart SDK 3.2.0 or higher
 - Android Studio / VS Code with Flutter extensions
-- Google Maps API Key (for map functionality)
+- No map API key needed - the map uses OpenStreetMap (free, open-source)
 
 ### Installation
 
@@ -92,19 +92,11 @@ antigravity/
    flutter pub run build_runner build --delete-conflicting-outputs
    ```
 
-3. **Configure Google Maps API Key**
+3. **Maps: nothing to configure**
    
-   **Android**: Add to `android/app/src/main/AndroidManifest.xml`
-   ```xml
-   <meta-data
-       android:name="com.google.android.geo.API_KEY"
-       android:value="YOUR_API_KEY_HERE"/>
-   ```
-   
-   **iOS**: Add to `ios/Runner/AppDelegate.swift`
-   ```swift
-   GMSServices.provideAPIKey("YOUR_API_KEY_HERE")
-   ```
+   The map is built on `flutter_map` + OpenStreetMap tiles with marker
+   clustering - free and open-source, no API key and no billing account
+   required on Android or iOS.
 
 4. **Run the app**
    ```bash
@@ -216,7 +208,7 @@ Infrastructure ready for offline-first architecture:
 
 ## 🐛 Known Issues
 
-- Google Maps requires API key configuration
+- Map tiles come from OpenStreetMap; keep its credit line visible on the map screen
 - Mock data currently used; connect to real API endpoints
 - Some analyzer warnings for unused variables (non-critical)
 
