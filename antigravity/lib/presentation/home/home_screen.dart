@@ -5,7 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../common/widgets/app_drawer.dart';
 import 'tabs/dashboard_tab.dart';
 import 'tabs/analytics_tab.dart';
-import 'tabs/profile_tab.dart';
+import '../settings/settings_screen.dart';
 import '../map/map_screen.dart';
 import '../stations/station_list_screen.dart';
 import 'widgets/live_data_section.dart';
@@ -31,7 +31,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // StationListScreen(), // Removed from bottom nav but keeping import
     CommunityPage(),
     AnalyticsTab(),
-    ProfileTab(),
+    SettingsScreen(showAppBar: false),
   ];
 
   final List<String> _tabTitles = const [
@@ -41,7 +41,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // 'Stations',
     'Community',
     'Analytics',
-    'Profile',
+    'Settings',
   ];
 
   @override
@@ -138,9 +138,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               label: 'Analytics',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profile',
+              icon: Icon(Icons.settings_outlined),
+              activeIcon: Icon(Icons.settings),
+              label: 'Settings',
             ),
           ],
         ),

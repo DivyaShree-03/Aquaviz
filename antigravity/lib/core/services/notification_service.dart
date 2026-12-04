@@ -1,5 +1,6 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 part 'notification_service.g.dart';
 
@@ -35,6 +36,13 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final criticalAlertsEnabled =
+        prefs.getBool('critical_alerts_enabled') ?? true;
+    if (!criticalAlertsEnabled) {
+      return;
+    }
+
     const AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
       'critical_alerts',
