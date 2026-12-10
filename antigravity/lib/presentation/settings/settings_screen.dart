@@ -1,18 +1,237 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:intl/intl.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_provider.dart';
+import '../../core/utils/haptic_utils.dart';
 import '../auth/login_controller.dart';
 import '../common/widgets/custom_card.dart';
+import '../home/home_controller.dart';
+import 'settings_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  final bool showAppBar;
+
+  const SettingsScreen({super.key, this.showAppBar = true});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final themeState = ref.watch(themeNotifierProvider);
+    final settingsState = ref.watch(settingsProvider);
+
+    final valueStyle = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.textTheme.bodySmall?.color,
+    );
+
+    final body = ListView(
+      padding: const EdgeInsets.all(AppTheme.spacingM),
+      children: [
+        // Display Section
+        _buildSectionHeader(context, 'Display', isDark),
+        const SizedBox(height: AppTheme.spacingS),
+        CustomCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              SwitchListTile(
+                secondary: Icon(
+                  themeState.isDarkMode
+                      ? Icons.dark_mode_outlined
+                      : Icons.light_mode_outlined,
+                ),
+                title: const Text('Dark mode'),
+                subtitle: const Text('Switch between light and dark themes'),
+                value: themeState.isDarkMode,
+                onChanged: (value) {
+                  unawaited(HapticUtils.lightImpact());
+                  unawaited(
+                    ref.read(themeNotifierProvider.notifier).setDarkMode(value),
+                  );
+                },
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.text_fields),
+                title: const Text('Text size'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(settingsState.textSize.label, style: valueStyle),
+                    const SizedBox(width: AppTheme.spacingXS),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+                onTap: () => _showTextSizeSheet(context, ref),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTheme.spacingL),
+
+        // Language and Alerts Section
+        _buildSectionHeader(context, 'Language and Alerts', isDark),
+        const SizedBox(height: AppTheme.spacingS),
+        CustomCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: const Text('Language'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(settingsState.language, style: valueStyle),
+                    const SizedBox(width: AppTheme.spacingXS),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+                onTap: () => _showLanguageSheet(context, ref),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                secondary: const Icon(Icons.warning_amber_rounded),
+                title: const Text('Critical level alerts'),
+                subtitle: const Text(
+                  'Receive alerts when groundwater drops to critical levels',
+                ),
+                value: settingsState.criticalLevelAlerts,
+                onChanged: (value) {
+                  unawaited(HapticUtils.lightImpact());
+                  unawaited(
+                    ref
+                        .read(settingsProvider.notifier)
+                        .setCriticalLevelAlerts(value),
+                  );
+                },
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.notifications_outlined),
+                title: const Text('Notification preferences'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _showNotificationPreferencesSheet(context),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTheme.spacingL),
+
+        // Data Section
+        _buildSectionHeader(context, 'Data', isDark),
+        const SizedBox(height: AppTheme.spacingS),
+        CustomCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.sync),
+                title: const Text('Auto-sync data'),
+                subtitle: const Text(
+                  'Automatically refresh groundwater station readings',
+                ),
+                value: settingsState.autoSyncData,
+                onChanged: (value) {
+                  unawaited(HapticUtils.lightImpact());
+                  unawaited(
+                    ref.read(settingsProvider.notifier).setAutoSyncData(value),
+                  );
+                },
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: const Text('Last updated'),
+                trailing: Text(
+                  _formatLastUpdated(settingsState.lastUpdated),
+                  style: valueStyle,
+                ),
+                onTap: () => _handleManualSync(context, ref),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTheme.spacingL),
+
+        // Support Section
+        _buildSectionHeader(context, 'Support', isDark),
+        const SizedBox(height: AppTheme.spacingS),
+        CustomCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.help_outline),
+                title: const Text('Help and support'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _showHelpAndSupportSheet(context),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: const Text('About Aquaviz'),
+                trailing: Text('v1.0.0', style: valueStyle),
+                onTap: () {
+                  showAboutDialog(
+                    context: context,
+                    applicationName: 'Aquaviz',
+                    applicationVersion: 'v1.0.0',
+                    applicationIcon: Icon(
+                      Icons.water_drop,
+                      size: 40,
+                      color: theme.colorScheme.primary,
+                    ),
+                    applicationLegalese: '© 2025 Aquaviz',
+                    children: const [
+                      SizedBox(height: AppTheme.spacingS),
+                      Text(
+                        'Real-time groundwater intelligence and decision-support platform.',
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTheme.spacingL),
+
+        // Separate Log out Button
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              await HapticUtils.mediumImpact();
+              await ref.read(loginControllerProvider.notifier).logout();
+              if (context.mounted) {
+                context.go('/login');
+              }
+            },
+            icon: const Icon(Icons.logout),
+            label: const Text('Log out'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.criticalColor,
+              side: const BorderSide(color: AppTheme.criticalColor),
+              padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingM),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppTheme.spacingXL),
+      ],
+    );
+
+    if (!showAppBar) {
+      return body;
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -28,398 +247,400 @@ class SettingsScreen extends ConsumerWidget {
           },
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppTheme.spacingM),
-        children: [
-          // Profile Section
-          _buildProfileSection(context, ref),
-          const SizedBox(height: AppTheme.spacingL),
+      body: body,
+    );
+  }
 
-          // Appearance Section
-          _buildSectionHeader(context, 'Appearance'),
-          const SizedBox(height: AppTheme.spacingM),
-          _buildThemeSelector(context, ref, themeState),
-          const SizedBox(height: AppTheme.spacingM),
-          CustomCard(
-            child: SwitchListTile(
-              title: const Text('Dark Mode'),
-              subtitle: const Text('Switch between light and dark themes'),
-              value: themeState.isDarkMode,
-              onChanged: (value) {
-                ref.read(themeNotifierProvider.notifier).toggleDarkMode();
-              },
-              secondary: Icon(
-                themeState.isDarkMode ? Icons.dark_mode : Icons.light_mode,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppTheme.spacingL),
-
-          // Preferences Section
-          _buildSectionHeader(context, 'Preferences'),
-          const SizedBox(height: AppTheme.spacingM),
-          CustomCard(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.language),
-                  title: const Text('Language'),
-                  subtitle: const Text('English (US)'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Language selection coming soon')),
-                    );
-                  },
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.notifications),
-                  title: const Text('Notifications'),
-                  subtitle: const Text('Manage notification preferences'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Notification settings coming soon')),
-                    );
-                  },
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.sync),
-                  title: const Text('Data Sync'),
-                  subtitle: const Text('Auto-sync data'),
-                  trailing: Switch(
-                    value: true,
-                    onChanged: (value) {},
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppTheme.spacingL),
-
-          // Account Section
-          _buildSectionHeader(context, 'Account'),
-          const SizedBox(height: AppTheme.spacingM),
-          CustomCard(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.person_outline),
-                  title: const Text('Change Role'),
-                  subtitle: const Text('Update your user role'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () async {
-                    final prefs = await SharedPreferences.getInstance();
-                    await prefs.remove('user_role');
-                    if (context.mounted) {
-                      context.go('/');
-                    }
-                  },
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.lock_outline),
-                  title: const Text('Privacy'),
-                  subtitle: const Text('Manage privacy settings'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Privacy settings coming soon')),
-                    );
-                  },
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.security),
-                  title: const Text('Security'),
-                  subtitle: const Text('Password and authentication'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Security settings coming soon')),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppTheme.spacingL),
-
-          // About Section
-          _buildSectionHeader(context, 'About'),
-          const SizedBox(height: AppTheme.spacingM),
-          CustomCard(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.info_outline),
-                  title: const Text('About NOVA'),
-                  subtitle: const Text('Version 1.0.0'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    showAboutDialog(
-                      context: context,
-                      applicationName: 'NOVA',
-                      applicationVersion: '1.0.0',
-                      applicationLegalese: '© 2025 Government of India',
-                      children: const [
-                        Text(
-                            'Real-time groundwater intelligence and decision-support app.'),
-                      ],
-                    );
-                  },
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.help_outline),
-                  title: const Text('Help & Support'),
-                  subtitle: const Text('Get help or contact support'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Help & Support coming soon')),
-                    );
-                  },
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.article_outlined),
-                  title: const Text('Licenses'),
-                  subtitle: const Text('View open source licenses'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    showLicensePage(context: context);
-                  },
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppTheme.spacingL),
-
-          // Logout Button
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spacingM),
-            child: OutlinedButton.icon(
-              onPressed: () async {
-                await ref.read(loginControllerProvider.notifier).logout();
-                if (context.mounted) {
-                  context.go('/login');
-                }
-              },
-              icon: const Icon(Icons.logout),
-              label: const Text('Logout'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.criticalColor,
-                side: const BorderSide(color: AppTheme.criticalColor),
-                padding: const EdgeInsets.all(AppTheme.spacingM),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppTheme.spacingXL),
-        ],
+  Widget _buildSectionHeader(BuildContext context, String title, bool isDark) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(left: AppTheme.spacingS),
+      child: Text(
+        title,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.bold,
+          color: isDark ? theme.colorScheme.secondary : theme.colorScheme.primary,
+        ),
       ),
     );
   }
 
-  Widget _buildProfileSection(BuildContext context, WidgetRef ref) {
-    return FutureBuilder<Map<String, String?>>(
-      future: ref.read(loginControllerProvider.notifier).getUserInfo(),
-      builder: (context, snapshot) {
-        final email = snapshot.data?['email'] ?? 'user@example.com';
-        final name = snapshot.data?['name'] ?? 'User';
+  String _formatLastUpdated(DateTime timestamp) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final date = DateTime(timestamp.year, timestamp.month, timestamp.day);
+    final timeFormatted = DateFormat('h:mm a').format(timestamp);
 
-        return CustomCard(
-          type: CustomCardType.gradient,
-          gradientColors: [
-            Theme.of(context).colorScheme.primary,
-            Theme.of(context).colorScheme.secondary,
-          ],
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 32,
-                backgroundColor: Colors.white,
-                child: Text(
-                  name[0].toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppTheme.spacingM),
-              Expanded(
+    if (date == today) {
+      return 'Today, $timeFormatted';
+    }
+    if (date == today.subtract(const Duration(days: 1))) {
+      return 'Yesterday, $timeFormatted';
+    }
+    return '${DateFormat('dd MMM').format(timestamp)}, $timeFormatted';
+  }
+
+  Future<void> _handleManualSync(BuildContext context, WidgetRef ref) async {
+    unawaited(HapticUtils.lightImpact());
+    await ref.read(settingsProvider.notifier).markSynced();
+    try {
+      await ref.read(homeControllerProvider.notifier).refresh();
+    } catch (_) {
+      // Keep local sync timestamp updated even if remote data refresh fails.
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Groundwater data synced')),
+      );
+    }
+  }
+
+  void _showTextSizeSheet(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTheme.radiusLarge),
+        ),
+      ),
+      builder: (sheetContext) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final currentSize = ref.watch(settingsProvider).textSize;
+            final theme = Theme.of(context);
+
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingM),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      name,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTheme.spacingM,
+                        vertical: AppTheme.spacingS,
+                      ),
+                      child: Text(
+                        'Text size',
+                        style: theme.textTheme.titleLarge,
                       ),
                     ),
-                    const SizedBox(height: AppTheme.spacingXS),
-                    Text(
-                      email,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                    ),
+                    const Divider(height: 1),
+                    ...AppTextSize.values.map((size) {
+                      final isSelected = currentSize == size;
+                      return ListTile(
+                        leading: Icon(
+                          Icons.text_fields,
+                          color: isSelected ? theme.colorScheme.primary : null,
+                        ),
+                        title: Text(
+                          size.label,
+                          style: TextStyle(
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
+                        ),
+                        trailing: isSelected
+                            ? Icon(
+                                Icons.check,
+                                color: theme.colorScheme.primary,
+                              )
+                            : null,
+                        onTap: () {
+                          unawaited(HapticUtils.selectionClick());
+                          unawaited(
+                            ref.read(settingsProvider.notifier).setTextSize(size),
+                          );
+                          Navigator.pop(sheetContext);
+                        },
+                      );
+                    }),
                   ],
                 ),
               ),
-              IconButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Edit profile coming soon')),
-                  );
-                },
-                icon: const Icon(Icons.edit, color: Colors.white),
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
   }
 
-  Widget _buildSectionHeader(BuildContext context, String title) {
-    return Padding(
-      padding: const EdgeInsets.only(left: AppTheme.spacingS),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-      ),
-    );
-  }
-
-  Widget _buildThemeSelector(
-      BuildContext context, WidgetRef ref, ThemeState themeState) {
-    return SizedBox(
-      height: 100,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: AppThemeType.values.length,
-        itemBuilder: (context, index) {
-          final themeType = AppThemeType.values[index];
-          final isSelected = themeState.themeType == themeType;
-
-          return Padding(
-            padding: EdgeInsets.only(
-              left: index == 0 ? 0 : AppTheme.spacingS,
-              right: index == AppThemeType.values.length - 1
-                  ? 0
-                  : AppTheme.spacingS,
-            ),
-            child: _ThemeCard(
-              themeType: themeType,
-              isSelected: isSelected,
-              onTap: () {
-                ref
-                    .read(themeNotifierProvider.notifier)
-                    .setThemeType(themeType);
-              },
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _ThemeCard extends StatelessWidget {
-  final AppThemeType themeType;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _ThemeCard({
-    required this.themeType,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = AppTheme.getPrimaryColor(themeType);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 120,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [color, color.withValues(alpha: 0.7)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-          border: isSelected ? Border.all(color: Colors.white, width: 3) : null,
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.3),
-              blurRadius: isSelected ? 12 : 6,
-              offset: const Offset(0, 4),
-            ),
-          ],
+  void _showLanguageSheet(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTheme.radiusLarge),
         ),
-        child: Stack(
-          children: [
-            Center(
+      ),
+      builder: (sheetContext) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final currentLanguage = ref.watch(settingsProvider).language;
+            final theme = Theme.of(context);
+            final maxHeight = MediaQuery.sizeOf(context).height * 0.75;
+
+            return SafeArea(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: maxHeight),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: AppTheme.spacingM),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppTheme.spacingM,
+                          vertical: AppTheme.spacingS,
+                        ),
+                        child: Text(
+                          'Language',
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      Flexible(
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: kSupportedAppLanguages.length,
+                          itemBuilder: (context, index) {
+                            final option = kSupportedAppLanguages[index];
+                            final isSelected = currentLanguage == option.name;
+                            return ListTile(
+                              leading: Icon(
+                                Icons.language,
+                                color: isSelected
+                                    ? theme.colorScheme.primary
+                                    : null,
+                              ),
+                              title: Text(
+                                option.name,
+                                style: TextStyle(
+                                  fontWeight: isSelected
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                ),
+                              ),
+                              trailing: isSelected
+                                  ? Icon(
+                                      Icons.check,
+                                      color: theme.colorScheme.primary,
+                                    )
+                                  : null,
+                              onTap: () {
+                                unawaited(HapticUtils.selectionClick());
+                                unawaited(
+                                  ref
+                                      .read(settingsProvider.notifier)
+                                      .setLanguage(option.name),
+                                );
+                                Navigator.pop(sheetContext);
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showNotificationPreferencesSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTheme.radiusLarge),
+        ),
+      ),
+      builder: (sheetContext) {
+        return Consumer(
+          builder: (context, ref, _) {
+            final settingsState = ref.watch(settingsProvider);
+            final theme = Theme.of(context);
+            final maxHeight = MediaQuery.sizeOf(context).height * 0.8;
+
+            return SafeArea(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: maxHeight),
+                child: SingleChildScrollView(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: AppTheme.spacingM),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppTheme.spacingM,
+                          vertical: AppTheme.spacingS,
+                        ),
+                        child: Text(
+                          'Notification preferences',
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      SwitchListTile(
+                        secondary: const Icon(Icons.water_drop_outlined),
+                        title: const Text('Threshold breach alerts'),
+                        subtitle: const Text(
+                          'Alert when stations cross warning thresholds',
+                        ),
+                        value: settingsState.thresholdBreachAlerts,
+                        onChanged: (value) {
+                          unawaited(HapticUtils.lightImpact());
+                          unawaited(
+                            ref
+                                .read(settingsProvider.notifier)
+                                .setThresholdBreachAlerts(value),
+                          );
+                        },
+                      ),
+                      SwitchListTile(
+                        secondary: const Icon(Icons.summarize_outlined),
+                        title: const Text('Daily summary digest'),
+                        subtitle: const Text(
+                          'Receive a daily regional water-level recap',
+                        ),
+                        value: settingsState.dailySummaryDigest,
+                        onChanged: (value) {
+                          unawaited(HapticUtils.lightImpact());
+                          unawaited(
+                            ref
+                                .read(settingsProvider.notifier)
+                                .setDailySummaryDigest(value),
+                          );
+                        },
+                      ),
+                      SwitchListTile(
+                        secondary: const Icon(Icons.sensors_off_outlined),
+                        title: const Text('Station offline warnings'),
+                        subtitle: const Text(
+                          'Notify when monitored DWLR stations stop reporting',
+                        ),
+                        value: settingsState.stationOfflineWarnings,
+                        onChanged: (value) {
+                          unawaited(HapticUtils.lightImpact());
+                          unawaited(
+                            ref
+                                .read(settingsProvider.notifier)
+                                .setStationOfflineWarnings(value),
+                          );
+                        },
+                      ),
+                      SwitchListTile(
+                        secondary: const Icon(Icons.volume_up_outlined),
+                        title: const Text('Alert sound'),
+                        subtitle: const Text(
+                          'Play sound for incoming groundwater alerts',
+                        ),
+                        value: settingsState.alertSoundEnabled,
+                        onChanged: (value) {
+                          unawaited(HapticUtils.lightImpact());
+                          unawaited(
+                            ref
+                                .read(settingsProvider.notifier)
+                                .setAlertSoundEnabled(value),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showHelpAndSupportSheet(BuildContext context) {
+    final theme = Theme.of(context);
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.8;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTheme.radiusLarge),
+        ),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppTheme.spacingM),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    isSelected ? Icons.check_circle : Icons.palette,
-                    color: Colors.white,
-                    size: 32,
+                  Text(
+                    'Help and support',
+                    style: theme.textTheme.titleLarge,
                   ),
                   const SizedBox(height: AppTheme.spacingS),
-                  Text(
-                    AppTheme.getThemeName(themeType),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                  const Divider(height: 1),
+                  const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.sensors),
+                    title: Text('DWLR Station Monitoring'),
+                    subtitle: Text(
+                      'View real-time water table depth, rainfall, and regional trends across monitored stations.',
                     ),
-                    textAlign: TextAlign.center,
+                  ),
+                  const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.warning_amber_rounded),
+                    title: Text('Critical Level Alerts'),
+                    subtitle: Text(
+                      'Alerts trigger when monitored regions cross critical groundwater depletion thresholds.',
+                    ),
+                  ),
+                  const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.sync),
+                    title: Text('Data Sync'),
+                    subtitle: Text(
+                      'Tap "Last updated" anytime in Settings to trigger an immediate data refresh.',
+                    ),
+                  ),
+                  const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.mail_outline),
+                    title: Text('Contact Support'),
+                    subtitle: Text('support@aquaviz.gov.in'),
+                  ),
+                  const SizedBox(height: AppTheme.spacingS),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(sheetContext),
+                      child: const Text('Close'),
+                    ),
                   ),
                 ],
               ),
             ),
-            if (isSelected)
-              Positioned(
-                top: 8,
-                right: 8,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.check,
-                    color: color,
-                    size: 16,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
