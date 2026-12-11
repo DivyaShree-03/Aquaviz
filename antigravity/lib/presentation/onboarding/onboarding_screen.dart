@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../core/layout/content_frame.dart';
 import 'onboarding_controller.dart';
 
 class OnboardingScreen extends ConsumerWidget {
@@ -12,8 +14,8 @@ class OnboardingScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
+        child: ContentFrame.narrow(
+          verticalPadding: 24,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -28,10 +30,14 @@ class OnboardingScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
-              Text(
-                'Real-time groundwater intelligence for India.',
-                style: Theme.of(context).textTheme.bodyLarge,
-                textAlign: TextAlign.center,
+              Center(
+                child: ReadableText(
+                  child: Text(
+                    'Real-time groundwater intelligence for India.',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               ),
               const Spacer(),
               Text(
@@ -95,7 +101,7 @@ class _RoleButton extends StatelessWidget {
       label: Text(role),
       style: ElevatedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        textStyle: const TextStyle(fontSize: 18),
+        textStyle: Theme.of(context).textTheme.titleMedium,
       ),
     );
   }

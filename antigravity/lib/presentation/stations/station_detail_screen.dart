@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../common/async_value_widget.dart';
 import 'station_detail_controller.dart';
+import '../../core/layout/content_frame.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/entities/water_level_point.dart';
 import 'package:intl/intl.dart';
@@ -36,8 +37,9 @@ class StationDetailScreen extends ConsumerWidget {
         value: stationAsync,
         data: (station) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
+            child: ContentFrame.narrow(
+              verticalPadding: 16,
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Card(
@@ -49,15 +51,23 @@ class StationDetailScreen extends ConsumerWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(station.name,
-                                style: Theme.of(context).textTheme.titleLarge),
+                            Expanded(
+                              child: Text(
+                                station.name,
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ),
                             Chip(
                               label: Text(station.status.toUpperCase()),
                               backgroundColor:
                                   _getColorForStatus(station.status)
                                       .withValues(alpha: 0.2),
-                              labelStyle: TextStyle(
-                                  color: _getColorForStatus(station.status)),
+                              labelStyle: Theme.of(context)
+                                  .textTheme
+                                  .labelMedium
+                                  ?.copyWith(
+                                    color: _getColorForStatus(station.status),
+                                  ),
                             ),
                           ],
                         ),
@@ -124,12 +134,15 @@ class StationDetailScreen extends ConsumerWidget {
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(16.0),
-                    child: Text(
-                      'Over the last 6 months, groundwater levels at this station have generally been decreasing, with particularly sharp declines in June and July. This indicates a high stress on the aquifer.',
+                    child: ReadableText(
+                      child: Text(
+                        'Over the last 6 months, groundwater levels at this station have generally been decreasing, with particularly sharp declines in June and July. This indicates a high stress on the aquifer.',
+                      ),
                     ),
                   ),
                 ),
               ],
+            ),
             ),
           );
         },
@@ -159,7 +172,7 @@ class StationDetailScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(top: 8.0),
                       child: Text(
                         DateFormat.MMM().format(date),
-                        style: const TextStyle(fontSize: 10),
+                        style: Theme.of(context).textTheme.labelSmall,
                       ),
                     );
                   }

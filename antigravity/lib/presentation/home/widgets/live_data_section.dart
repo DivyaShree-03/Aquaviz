@@ -292,9 +292,11 @@ class _LiveDataSectionState extends ConsumerState<LiveDataSection> {
     required String date,
     bool isLongLabel = false,
   }) {
+    final textTheme = Theme.of(context).textTheme;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: isLongLabel ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      crossAxisAlignment:
+          isLongLabel ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
         Expanded(
           flex: 2,
@@ -303,39 +305,36 @@ class _LiveDataSectionState extends ConsumerState<LiveDataSection> {
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.w500,
                   color: Colors.black87,
                 ),
               ),
-              if (isLongLabel) const SizedBox(height: 4), 
+              if (isLongLabel) const SizedBox(height: 4),
             ],
           ),
         ),
-         Expanded(
-           flex: 1,
-           child: Column(
+        Expanded(
+          flex: 1,
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
                 value,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.blue,
                 ),
               ),
               Text(
                 date,
-                style: TextStyle(
-                  fontSize: 12,
+                style: textTheme.bodySmall?.copyWith(
                   color: Colors.grey[600],
                 ),
               ),
             ],
-                   ),
-         ),
+          ),
+        ),
       ],
     );
   }

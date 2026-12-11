@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/layout/content_frame.dart';
+import '../../../core/theme/app_theme.dart';
+
 class AnalyticsTab extends ConsumerStatefulWidget {
   const AnalyticsTab({super.key});
 
@@ -39,11 +42,11 @@ class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
     }
   }
 
-  // Get graph paths for current selection
   String? _getWeeklyGraphPath() {
     if (_selectedState == 'Tamil Nadu' && _selectedDistrict == 'Ariyalur') {
       return 'assets/images/graphs/ariyalur_weekly.jpg';
-    } else if (_selectedState == 'Tamil Nadu' && _selectedDistrict == 'Madurai') {
+    } else if (_selectedState == 'Tamil Nadu' &&
+        _selectedDistrict == 'Madurai') {
       return 'assets/images/graphs/madurai_weekly.jpg';
     }
     return null;
@@ -52,14 +55,16 @@ class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
   String? _getMonthlyGraphPath() {
     if (_selectedState == 'Tamil Nadu' && _selectedDistrict == 'Ariyalur') {
       return 'assets/images/graphs/ariyalur_monthly.jpg';
-    } else if (_selectedState == 'Tamil Nadu' && _selectedDistrict == 'Madurai') {
+    } else if (_selectedState == 'Tamil Nadu' &&
+        _selectedDistrict == 'Madurai') {
       return 'assets/images/graphs/madurai_monthly.jpg';
     }
     return null;
   }
 
   String? _getSensSlopeGraphPath() {
-    if (_selectedState == 'Tamil Nadu' && (_selectedDistrict == 'Ariyalur' || _selectedDistrict == 'Madurai')) {
+    if (_selectedState == 'Tamil Nadu' &&
+        (_selectedDistrict == 'Ariyalur' || _selectedDistrict == 'Madurai')) {
       return 'assets/images/graphs/ariyalur_sens_slope.jpg';
     }
     return null;
@@ -68,64 +73,64 @@ class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _locationSelector(),
-          const SizedBox(height: 10),
-          _graphsSection(),
-          const SizedBox(height: 20),
-        ],
+      child: ContentFrame.narrow(
+        verticalPadding: AppTheme.spacingM,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _locationSelector(),
+            const SizedBox(height: 24),
+            _graphsSection(),
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
     );
   }
 
-  // ---------------- Location Selector ----------------
   Widget _locationSelector() {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Select Location for Graphs',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Select Location for Graphs',
+          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 6,
+                offset: const Offset(2, 3),
+              ),
+            ],
           ),
-          const SizedBox(height: 14),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 6,
-                  offset: const Offset(2, 3),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              _buildDropdown(
+                label: 'State',
+                value: _selectedState,
+                items: _locations.keys.toList(),
+                onChanged: _onStateChanged,
+              ),
+              const SizedBox(height: 12),
+              if (_selectedState != null)
                 _buildDropdown(
-                  label: 'State',
-                  value: _selectedState,
-                  items: _locations.keys.toList(),
-                  onChanged: _onStateChanged,
+                  label: 'District',
+                  value: _selectedDistrict,
+                  items: _locations[_selectedState] ?? [],
+                  onChanged: _onDistrictChanged,
                 ),
-                const SizedBox(height: 12),
-                if (_selectedState != null)
-                  _buildDropdown(
-                    label: 'District',
-                    value: _selectedDistrict,
-                    items: _locations[_selectedState] ?? [],
-                    onChanged: _onDistrictChanged,
-                  ),
-              ],
-            ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -135,11 +140,15 @@ class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
     required List<String> items,
     required ValueChanged<String?> onChanged,
   }) {
+    final textTheme = Theme.of(context).textTheme;
     return Row(
       children: [
         SizedBox(
           width: 70,
-          child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+          child: Text(
+            label,
+            style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
         ),
         Expanded(
           child: Container(
@@ -169,67 +178,67 @@ class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
     );
   }
 
-  // ---------------- Graphs Section ----------------
   Widget _graphsSection() {
+    final textTheme = Theme.of(context).textTheme;
     final weeklyPath = _getWeeklyGraphPath();
     final monthlyPath = _getMonthlyGraphPath();
     final sensPath = _getSensSlopeGraphPath();
 
-    final hasGraphs = weeklyPath != null || monthlyPath != null || sensPath != null;
+    final hasGraphs =
+        weeklyPath != null || monthlyPath != null || sensPath != null;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Groundwater Trend Graphs',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 12),
-          if (!hasGraphs)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Text(
-                'No graphs available for this region',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
-              ),
-            )
-          else
-            Column(
-              children: [
-                if (weeklyPath != null)
-                  _buildGraphCard(
-                    title: '7 Day Trend Analysis',
-                    subtitle: 'Short-term weekly variations in groundwater levels.',
-                    imagePath: weeklyPath,
-                  ),
-                if (monthlyPath != null) ...[
-                  const SizedBox(height: 16),
-                  _buildGraphCard(
-                    title: 'Monthly Trend Analysis',
-                    subtitle: 'Month-wise groundwater levels for multiple years.',
-                    imagePath: monthlyPath,
-                  ),
-                ],
-                if (sensPath != null) ...[
-                  const SizedBox(height: 16),
-                  _buildGraphCard(
-                    title: 'Trend Sens Slope Analysis',
-                    subtitle: 'Long-term trend detection using Sen\'s Slope method.',
-                    imagePath: sensPath,
-                  ),
-                ],
-              ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Groundwater Trend Graphs',
+          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 12),
+        if (!hasGraphs)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(18),
             ),
-        ],
-      ),
+            child: Text(
+              'No graphs available for this region',
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(color: Colors.grey),
+            ),
+          )
+        else
+          Column(
+            children: [
+              if (weeklyPath != null)
+                _buildGraphCard(
+                  title: '7 Day Trend Analysis',
+                  subtitle:
+                      'Short-term weekly variations in groundwater levels.',
+                  imagePath: weeklyPath,
+                ),
+              if (monthlyPath != null) ...[
+                const SizedBox(height: 16),
+                _buildGraphCard(
+                  title: 'Monthly Trend Analysis',
+                  subtitle: 'Month-wise groundwater levels for multiple years.',
+                  imagePath: monthlyPath,
+                ),
+              ],
+              if (sensPath != null) ...[
+                const SizedBox(height: 16),
+                _buildGraphCard(
+                  title: 'Trend Sens Slope Analysis',
+                  subtitle:
+                      'Long-term trend detection using Sen\'s Slope method.',
+                  imagePath: sensPath,
+                ),
+              ],
+            ],
+          ),
+      ],
     );
   }
 
@@ -238,6 +247,7 @@ class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
     required String subtitle,
     required String imagePath,
   }) {
+    final textTheme = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -248,7 +258,7 @@ class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
             color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 7,
             offset: const Offset(2, 3),
-          )
+          ),
         ],
       ),
       padding: const EdgeInsets.all(16),
@@ -257,12 +267,14 @@ class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+          ReadableText(
+            child: Text(
+              subtitle,
+              style: textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+            ),
           ),
           const SizedBox(height: 12),
           ClipRRect(
@@ -274,8 +286,11 @@ class _AnalyticsTabState extends ConsumerState<AnalyticsTab> {
               errorBuilder: (context, error, stackTrace) => Container(
                 height: 150,
                 color: Colors.grey.shade100,
-                child: const Center(
-                  child: Text('Failed to load graph', style: TextStyle(color: Colors.grey)),
+                child: Center(
+                  child: Text(
+                    'Failed to load graph',
+                    style: textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                  ),
                 ),
               ),
             ),

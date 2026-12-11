@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/layout/content_frame.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_provider.dart';
 import '../../core/utils/haptic_utils.dart';
@@ -29,204 +30,217 @@ class SettingsScreen extends ConsumerWidget {
       color: theme.textTheme.bodySmall?.color,
     );
 
-    final body = ListView(
-      padding: const EdgeInsets.all(AppTheme.spacingM),
-      children: [
-        // Display Section
-        _buildSectionHeader(context, 'Display', isDark),
-        const SizedBox(height: AppTheme.spacingS),
-        CustomCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              SwitchListTile(
-                secondary: Icon(
-                  themeState.isDarkMode
-                      ? Icons.dark_mode_outlined
-                      : Icons.light_mode_outlined,
-                ),
-                title: const Text('Dark mode'),
-                subtitle: const Text('Switch between light and dark themes'),
-                value: themeState.isDarkMode,
-                onChanged: (value) {
-                  unawaited(HapticUtils.lightImpact());
-                  unawaited(
-                    ref.read(themeNotifierProvider.notifier).setDarkMode(value),
-                  );
-                },
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.text_fields),
-                title: const Text('Text size'),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(settingsState.textSize.label, style: valueStyle),
-                    const SizedBox(width: AppTheme.spacingXS),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-                onTap: () => _showTextSizeSheet(context, ref),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppTheme.spacingL),
-
-        // Language and Alerts Section
-        _buildSectionHeader(context, 'Language and Alerts', isDark),
-        const SizedBox(height: AppTheme.spacingS),
-        CustomCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.language),
-                title: const Text('Language'),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(settingsState.language, style: valueStyle),
-                    const SizedBox(width: AppTheme.spacingXS),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-                onTap: () => _showLanguageSheet(context, ref),
-              ),
-              const Divider(height: 1),
-              SwitchListTile(
-                secondary: const Icon(Icons.warning_amber_rounded),
-                title: const Text('Critical level alerts'),
-                subtitle: const Text(
-                  'Receive alerts when groundwater drops to critical levels',
-                ),
-                value: settingsState.criticalLevelAlerts,
-                onChanged: (value) {
-                  unawaited(HapticUtils.lightImpact());
-                  unawaited(
-                    ref
-                        .read(settingsProvider.notifier)
-                        .setCriticalLevelAlerts(value),
-                  );
-                },
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.notifications_outlined),
-                title: const Text('Notification preferences'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _showNotificationPreferencesSheet(context),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppTheme.spacingL),
-
-        // Data Section
-        _buildSectionHeader(context, 'Data', isDark),
-        const SizedBox(height: AppTheme.spacingS),
-        CustomCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              SwitchListTile(
-                secondary: const Icon(Icons.sync),
-                title: const Text('Auto-sync data'),
-                subtitle: const Text(
-                  'Automatically refresh groundwater station readings',
-                ),
-                value: settingsState.autoSyncData,
-                onChanged: (value) {
-                  unawaited(HapticUtils.lightImpact());
-                  unawaited(
-                    ref.read(settingsProvider.notifier).setAutoSyncData(value),
-                  );
-                },
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.description_outlined),
-                title: const Text('Last updated'),
-                trailing: Text(
-                  _formatLastUpdated(settingsState.lastUpdated),
-                  style: valueStyle,
-                ),
-                onTap: () => _handleManualSync(context, ref),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppTheme.spacingL),
-
-        // Support Section
-        _buildSectionHeader(context, 'Support', isDark),
-        const SizedBox(height: AppTheme.spacingS),
-        CustomCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.help_outline),
-                title: const Text('Help and support'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _showHelpAndSupportSheet(context),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.info_outline),
-                title: const Text('About Aquaviz'),
-                trailing: Text('v1.0.0', style: valueStyle),
-                onTap: () {
-                  showAboutDialog(
-                    context: context,
-                    applicationName: 'Aquaviz',
-                    applicationVersion: 'v1.0.0',
-                    applicationIcon: Icon(
-                      Icons.water_drop,
-                      size: 40,
-                      color: theme.colorScheme.primary,
+    final body = SingleChildScrollView(
+      child: ContentFrame.narrow(
+        verticalPadding: AppTheme.spacingM,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Display Section
+            _buildSectionHeader(context, 'Display', isDark),
+            const SizedBox(height: AppTheme.spacingS),
+            CustomCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: Icon(
+                      themeState.isDarkMode
+                          ? Icons.dark_mode_outlined
+                          : Icons.light_mode_outlined,
                     ),
-                    applicationLegalese: '© 2025 Aquaviz',
-                    children: const [
-                      SizedBox(height: AppTheme.spacingS),
-                      Text(
-                        'Real-time groundwater intelligence and decision-support platform.',
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppTheme.spacingL),
-
-        // Separate Log out Button
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: () async {
-              await HapticUtils.mediumImpact();
-              await ref.read(loginControllerProvider.notifier).logout();
-              if (context.mounted) {
-                context.go('/login');
-              }
-            },
-            icon: const Icon(Icons.logout),
-            label: const Text('Log out'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.criticalColor,
-              side: const BorderSide(color: AppTheme.criticalColor),
-              padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingM),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+                    title: const Text('Dark mode'),
+                    subtitle: const ReadableText(
+                      child: Text('Switch between light and dark themes'),
+                    ),
+                    value: themeState.isDarkMode,
+                    onChanged: (value) {
+                      unawaited(HapticUtils.lightImpact());
+                      unawaited(
+                        ref.read(themeNotifierProvider.notifier).setDarkMode(value),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.text_fields),
+                    title: const Text('Text size'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(settingsState.textSize.label, style: valueStyle),
+                        const SizedBox(width: AppTheme.spacingXS),
+                        const Icon(Icons.chevron_right),
+                      ],
+                    ),
+                    onTap: () => _showTextSizeSheet(context, ref),
+                  ),
+                ],
               ),
             ),
-          ),
+            const SizedBox(height: AppTheme.spacingL),
+
+            // Language and Alerts Section
+            _buildSectionHeader(context, 'Language and Alerts', isDark),
+            const SizedBox(height: AppTheme.spacingS),
+            CustomCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.language),
+                    title: const Text('Language'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(settingsState.language, style: valueStyle),
+                        const SizedBox(width: AppTheme.spacingXS),
+                        const Icon(Icons.chevron_right),
+                      ],
+                    ),
+                    onTap: () => _showLanguageSheet(context, ref),
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    secondary: const Icon(Icons.warning_amber_rounded),
+                    title: const Text('Critical level alerts'),
+                    subtitle: const ReadableText(
+                      child: Text(
+                        'Receive alerts when groundwater drops to critical levels',
+                      ),
+                    ),
+                    value: settingsState.criticalLevelAlerts,
+                    onChanged: (value) {
+                      unawaited(HapticUtils.lightImpact());
+                      unawaited(
+                        ref
+                            .read(settingsProvider.notifier)
+                            .setCriticalLevelAlerts(value),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.notifications_outlined),
+                    title: const Text('Notification preferences'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _showNotificationPreferencesSheet(context),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTheme.spacingL),
+
+            // Data Section
+            _buildSectionHeader(context, 'Data', isDark),
+            const SizedBox(height: AppTheme.spacingS),
+            CustomCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.sync),
+                    title: const Text('Auto-sync data'),
+                    subtitle: const ReadableText(
+                      child: Text(
+                        'Automatically refresh groundwater station readings',
+                      ),
+                    ),
+                    value: settingsState.autoSyncData,
+                    onChanged: (value) {
+                      unawaited(HapticUtils.lightImpact());
+                      unawaited(
+                        ref.read(settingsProvider.notifier).setAutoSyncData(value),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.description_outlined),
+                    title: const Text('Last updated'),
+                    trailing: Text(
+                      _formatLastUpdated(settingsState.lastUpdated),
+                      style: valueStyle,
+                    ),
+                    onTap: () => _handleManualSync(context, ref),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTheme.spacingL),
+
+            // Support Section
+            _buildSectionHeader(context, 'Support', isDark),
+            const SizedBox(height: AppTheme.spacingS),
+            CustomCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.help_outline),
+                    title: const Text('Help and support'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _showHelpAndSupportSheet(context),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: const Text('About Aquaviz'),
+                    trailing: Text('v1.0.0', style: valueStyle),
+                    onTap: () {
+                      showAboutDialog(
+                        context: context,
+                        applicationName: 'Aquaviz',
+                        applicationVersion: 'v1.0.0',
+                        applicationIcon: Icon(
+                          Icons.water_drop,
+                          size: 40,
+                          color: theme.colorScheme.primary,
+                        ),
+                        applicationLegalese: '© 2025 Aquaviz',
+                        children: const [
+                          SizedBox(height: AppTheme.spacingS),
+                          ReadableText(
+                            child: Text(
+                              'Real-time groundwater intelligence and decision-support platform.',
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTheme.spacingL),
+
+            // Separate Log out Button
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  await HapticUtils.mediumImpact();
+                  await ref.read(loginControllerProvider.notifier).logout();
+                  if (context.mounted) {
+                    context.go('/login');
+                  }
+                },
+                icon: const Icon(Icons.logout),
+                label: const Text('Log out'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.criticalColor,
+                  side: const BorderSide(color: AppTheme.criticalColor),
+                  padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingM),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTheme.spacingXL),
+          ],
         ),
-        const SizedBox(height: AppTheme.spacingXL),
-      ],
+      ),
     );
 
     if (!showAppBar) {
@@ -337,7 +351,7 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                         title: Text(
                           size.label,
-                          style: TextStyle(
+                          style: theme.textTheme.bodyLarge?.copyWith(
                             fontWeight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.normal,
@@ -421,7 +435,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                               title: Text(
                                 option.name,
-                                style: TextStyle(
+                                style: theme.textTheme.bodyLarge?.copyWith(
                                   fontWeight: isSelected
                                       ? FontWeight.bold
                                       : FontWeight.normal,

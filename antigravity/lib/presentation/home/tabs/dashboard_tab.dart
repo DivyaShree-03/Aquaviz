@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/layout/breakpoints.dart';
+import '../../../core/layout/content_frame.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/haptic_utils.dart';
 import '../home_controller.dart';
 import '../../common/async_value_widget.dart';
 import '../../auth/login_controller.dart';
 import '../../common/widgets/custom_card.dart';
-
 
 class DashboardTab extends ConsumerWidget {
   const DashboardTab({super.key});
@@ -22,35 +22,37 @@ class DashboardTab extends ConsumerWidget {
       onRefresh: () => ref.read(homeControllerProvider.notifier).refresh(),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppTheme.spacingM),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header removed
-
-            const SizedBox(height: AppTheme.spacingM),
-            AsyncValueWidget(
-              value: summaryAsync,
-              data: (summary) => _buildSummaryCards(context, ref, summary),
-            ),
-            const SizedBox(height: AppTheme.spacingL),
-            Text(
-              'Quick Actions',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const SizedBox(height: AppTheme.spacingM),
-            _buildQuickActions(context),
-          ],
+        child: ContentFrame.wide(
+          verticalPadding: AppTheme.spacingM,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: AppTheme.spacingM),
+              AsyncValueWidget(
+                value: summaryAsync,
+                data: (summary) => _buildSummaryCards(context, ref, summary),
+              ),
+              const SizedBox(height: AppTheme.spacingL),
+              Text(
+                'Quick Actions',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: AppTheme.spacingM),
+              _buildQuickActions(context),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildSummaryCards(BuildContext context, WidgetRef ref, dynamic summary) {
+  Widget _buildSummaryCards(
+      BuildContext context, WidgetRef ref, dynamic summary) {
     final loginState = ref.watch(loginControllerProvider);
     final userName = loginState.userName ?? 'User';
+    final textTheme = Theme.of(context).textTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +64,7 @@ class DashboardTab extends ConsumerWidget {
             gradient: LinearGradient(
               colors: [
                 Theme.of(context).colorScheme.primary,
-                Theme.of(context).colorScheme.primary, // Made solid/opaque as requested
+                Theme.of(context).colorScheme.primary,
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -85,70 +87,66 @@ class DashboardTab extends ConsumerWidget {
             children: [
               Text(
                 'Welcome, $userName',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                style: textTheme.titleMedium?.copyWith(
                   color: Colors.white.withValues(alpha: 0.9),
                 ),
               ),
               const SizedBox(height: AppTheme.spacingS),
               Text(
                 'Dynamic Groundwater Analytics',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                style: textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
                 ),
               ),
               const SizedBox(height: AppTheme.spacingS),
-              Text(
-                'Powered by real-time data and predictive models — clear insights for every region.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  height: 1.4,
+              ReadableText(
+                child: Text(
+                  'Powered by real-time data and predictive models — clear insights for every region.',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.9),
+                  ),
                 ),
               ),
             ],
           ),
         ).animate().fadeIn().slideY(begin: -0.2, end: 0),
-        
+
         const SizedBox(height: AppTheme.spacingL),
 
-        // 4 Widgets Grid
-        // Added National Trends Header
+        // National Trends Header
         Text(
           'National Trends',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          style: textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ).animate().fadeIn(delay: 100.ms),
         const SizedBox(height: AppTheme.spacingM),
 
-
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: AppTheme.spacingM,
-          mainAxisSpacing: AppTheme.spacingM,
-          childAspectRatio: 1.0, // Reduced from 1.2 to 1.0 to increase height and fix overflow
+        _buildResponsiveGrid(
+          targetHeight: 150,
+          minAspectRatio: 1.0,
+          maxAspectRatio: 1.65,
           children: [
-            _MetricCard(
+            const _MetricCard(
               title: 'Total DWLR Stations',
               value: '5260',
               icon: Icons.sensors,
               color: Colors.blue,
             ),
-            _MetricCard(
+            const _MetricCard(
               title: 'States Monitored',
               value: '5',
               icon: Icons.visibility,
               color: Colors.green,
             ),
-            _MetricCard(
+            const _MetricCard(
               title: 'Average GW Level',
-              value: '-12.5 m', // Hardcoded as requested
+              value: '-12.5 m',
               icon: Icons.water,
               color: Colors.cyan,
             ),
-             _MetricCard(
+            _MetricCard(
               title: 'Critical Districts',
               value: summary.criticalDistrictsCount.toString(),
               icon: Icons.warning_amber_rounded,
@@ -162,27 +160,29 @@ class DashboardTab extends ConsumerWidget {
         // Top Critical States
         Text(
           'Top Critical States',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          style: textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ).animate().fadeIn(delay: 400.ms),
         const SizedBox(height: AppTheme.spacingM),
-        
+
         ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: summary.topCriticalStates.length,
           separatorBuilder: (context, index) {
-             final state = summary.topCriticalStates[index];
-             if (state.stateName == 'Tamil Nadu' || state.stateName == 'Haryana') {
-               return const SizedBox(height: AppTheme.spacingS);
-             }
-             return const SizedBox.shrink();
+            final state = summary.topCriticalStates[index];
+            if (state.stateName == 'Tamil Nadu' ||
+                state.stateName == 'Haryana') {
+              return const SizedBox(height: AppTheme.spacingS);
+            }
+            return const SizedBox.shrink();
           },
           itemBuilder: (context, index) {
             final state = summary.topCriticalStates[index];
             // Filter strictly for Tamil Nadu and Haryana
-            if (state.stateName != 'Tamil Nadu' && state.stateName != 'Haryana') {
+            if (state.stateName != 'Tamil Nadu' &&
+                state.stateName != 'Haryana') {
               return const SizedBox.shrink();
             }
 
@@ -192,7 +192,7 @@ class DashboardTab extends ConsumerWidget {
                   backgroundColor: AppTheme.criticalColor.withValues(alpha: 0.1),
                   child: Text(
                     (index + 1).toString(),
-                    style: TextStyle(
+                    style: textTheme.titleSmall?.copyWith(
                       color: AppTheme.criticalColor,
                       fontWeight: FontWeight.bold,
                     ),
@@ -200,41 +200,47 @@ class DashboardTab extends ConsumerWidget {
                 ),
                 title: Text(
                   state.stateName,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                subtitle: Text('${state.criticalDistrictsCount} Critical Districts'),
+                subtitle: ReadableText(
+                  child: Text(
+                    '${state.criticalDistrictsCount} Critical Districts',
+                    style: textTheme.bodyMedium,
+                  ),
+                ),
                 trailing: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: AppTheme.criticalColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     '${state.value} m/yr',
-                    style: TextStyle(
+                    style: textTheme.labelMedium?.copyWith(
                       color: AppTheme.criticalColor,
                       fontWeight: FontWeight.bold,
-                      fontSize: 12,
                     ),
                   ),
                 ),
               ),
-            ).animate().fadeIn(delay: Duration(milliseconds: 500 + (index * 100))).slideX(begin: 0.2, end: 0);
+            )
+                .animate()
+                .fadeIn(delay: Duration(milliseconds: 500 + (index * 100)))
+                .slideX(begin: 0.2, end: 0);
           },
         ),
       ],
     );
   }
 
-
   Widget _buildQuickActions(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: AppTheme.spacingM,
-      crossAxisSpacing: AppTheme.spacingM,
-      childAspectRatio: 1.3,
+    return _buildResponsiveGrid(
+      targetHeight: 125,
+      minAspectRatio: 1.15,
+      maxAspectRatio: 1.85,
       children: [
         _ActionTile(
           title: 'Map View',
@@ -263,82 +269,99 @@ class DashboardTab extends ConsumerWidget {
       ],
     );
   }
+
+  Widget _buildResponsiveGrid({
+    required List<Widget> children,
+    required double targetHeight,
+    required double minAspectRatio,
+    required double maxAspectRatio,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final sizeClass = WindowSizeClass.fromWidth(
+          MediaQuery.sizeOf(context).width,
+        );
+        final columns = sizeClass.gridColumns;
+        final totalSpacing = AppTheme.spacingM * (columns - 1);
+        final itemWidth = (constraints.maxWidth - totalSpacing) / columns;
+        final aspectRatio =
+            (itemWidth / targetHeight).clamp(minAspectRatio, maxAspectRatio);
+
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: children.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: AppTheme.spacingM,
+            mainAxisSpacing: AppTheme.spacingM,
+            childAspectRatio: aspectRatio,
+          ),
+          itemBuilder: (context, index) => children[index],
+        );
+      },
+    );
+  }
 }
 
 class _MetricCard extends StatelessWidget {
   final String title;
   final String value;
-  final String? subtitle;
   final IconData icon;
   final Color color;
-  final bool gradient;
 
   const _MetricCard({
     required this.title,
     required this.value,
-    this.subtitle,
     required this.icon,
     required this.color,
-    this.gradient = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Styling updated to match Quick Actions (white card background)
+    final textTheme = Theme.of(context).textTheme;
     return CustomCard(
       child: Padding(
-          padding: const EdgeInsets.all(AppTheme.spacingM),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Title at the top, bolded
-               Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith( // Increased from titleSmall
-                  color: Colors.grey[800],
-                  fontWeight: FontWeight.bold,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+        padding: const EdgeInsets.all(AppTheme.spacingM),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              title,
+              style: textTheme.titleMedium?.copyWith(
+                color: Colors.grey[800],
+                fontWeight: FontWeight.bold,
               ),
-              const Spacer(), // Use spacer to push content apart slightly
-              
-              // Icon and Value in one row
-              Row(
-                children: [
-                  Icon(
-                    icon,
-                    color: color,
-                    size: 28, // Slightly smaller to fit better if needed, or keep 32
-                  ),
-                  const SizedBox(width: AppTheme.spacingS),
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        value,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20, 
-                            ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const Spacer(),
+            Row(
+              children: [
+                Icon(
+                  icon,
+                  color: color,
+                  size: 28,
+                ),
+                const SizedBox(width: AppTheme.spacingS),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      value,
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                ],
-              ),
-              
-              if (subtitle != null) ...[
-                const SizedBox(height: AppTheme.spacingXS),
-                Text(
-                  subtitle!,
-                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
     );
   }
 }
@@ -400,7 +423,9 @@ class _ActionTileState extends State<_ActionTile>
             const SizedBox(height: AppTheme.spacingS),
             Text(
               widget.title,
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
               textAlign: TextAlign.center,
             ),
           ],

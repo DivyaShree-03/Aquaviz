@@ -5,6 +5,7 @@ import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../../core/utils/haptic_utils.dart';
 import '../common/async_value_widget.dart';
 import 'station_list_controller.dart';
+import '../../core/layout/content_frame.dart';
 import '../../core/theme/app_theme.dart';
 
 class StationListScreen extends ConsumerStatefulWidget {
@@ -47,8 +48,9 @@ class _StationListScreenState extends ConsumerState<StationListScreen> {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(70),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Row(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: ContentFrame.narrow(
+              child: Row(
               children: [
                 Expanded(
                   child: TextField(
@@ -126,6 +128,7 @@ class _StationListScreenState extends ConsumerState<StationListScreen> {
                 ),
               ],
             ),
+            ),
           ),
         ),
       ),
@@ -169,11 +172,12 @@ class _StationListScreenState extends ConsumerState<StationListScreen> {
                 .refresh(),
             child: AnimationLimiter(
               child: ListView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 itemCount: filteredStations.length,
                 itemBuilder: (context, index) {
                   final station = filteredStations[index];
-                  return AnimationConfiguration.staggeredList(
+                  return ContentFrame.narrow(
+                    child: AnimationConfiguration.staggeredList(
                     position: index,
                     duration: const Duration(milliseconds: 375),
                     child: SlideAnimation(
@@ -220,10 +224,12 @@ class _StationListScreenState extends ConsumerState<StationListScreen> {
                                         children: [
                                           Text(
                                             station.name,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 16,
-                                            ),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                           ),
                                           const SizedBox(height: 4),
                                           Row(
@@ -258,13 +264,15 @@ class _StationListScreenState extends ConsumerState<StationListScreen> {
                                       children: [
                                         Text(
                                           '${station.latestWaterLevel} m',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 18,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary,
-                                          ),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleLarge
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.bold,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .primary,
+                                              ),
                                         ),
                                         Text(
                                           'Depth',
@@ -282,6 +290,7 @@ class _StationListScreenState extends ConsumerState<StationListScreen> {
                         ),
                       ),
                     ),
+                  ),
                   );
                 },
               ),

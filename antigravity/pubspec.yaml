@@ -84,3 +84,4 @@ flutter:
   assets:
     - assets/videos/
     - assets/images/graphs/
+    - assets/data/kerala_blocks.geojson

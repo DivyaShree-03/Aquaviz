@@ -7,6 +7,7 @@ import '../common/widgets/custom_button.dart';
 import '../common/widgets/custom_card.dart';
 import '../common/widgets/custom_text_field.dart';
 import 'login_controller.dart';
+import '../../core/layout/content_frame.dart';
 import '../../core/theme/app_theme.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -70,8 +71,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppTheme.spacingL),
-              child: Column(
+              child: ContentFrame.narrow(
+                verticalPadding: AppTheme.spacingL,
+                child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   RepaintBoundary(
@@ -91,10 +93,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: AppTheme.spacingM),
-                            Text(
-                              'Enter your email address and we will send you a link to reset your password.',
-                              style: theme.textTheme.bodyMedium,
-                              textAlign: TextAlign.center,
+                            Center(
+                              child: ReadableText(
+                                child: Text(
+                                  'Enter your email address and we will send you a link to reset your password.',
+                                  style: theme.textTheme.bodyMedium,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
                             ),
                             const SizedBox(height: AppTheme.spacingL),
 
@@ -136,7 +142,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                     Expanded(
                                       child: Text(
                                         loginState.error!,
-                                        style: const TextStyle(
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
                                           color: AppTheme.criticalColor,
                                         ),
                                       ),
@@ -173,6 +180,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         .fadeIn(),
                   ),
                 ],
+              ),
               ),
             ),
           ),

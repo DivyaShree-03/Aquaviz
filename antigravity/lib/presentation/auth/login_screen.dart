@@ -7,6 +7,7 @@ import '../common/widgets/custom_button.dart';
 import '../common/widgets/custom_card.dart';
 import '../common/widgets/custom_text_field.dart';
 import 'login_controller.dart';
+import '../../core/layout/content_frame.dart';
 import '../../core/theme/app_theme.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -141,8 +142,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppTheme.spacingL),
-              child: Column(
+              child: ContentFrame.narrow(
+                verticalPadding: AppTheme.spacingL,
+                child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // Logo and Title
@@ -280,7 +282,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     Expanded(
                                       child: Text(
                                         loginState.error!,
-                                        style: const TextStyle(
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
                                           color: AppTheme.criticalColor,
                                         ),
                                       ),
@@ -357,20 +360,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       Text(
                         'Don\'t have an account?',
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.9)),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
                       ),
                       TextButton(
                         onPressed: () => context.push('/signup'),
-                        child: const Text('Sign Up',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white)),
+                        child: Text(
+                          'Sign Up',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ],
                   ).animate().fadeIn(delay: 800.ms),
                   const SizedBox(height: AppTheme.spacingL),
                 ],
+              ),
               ),
             ),
           ),

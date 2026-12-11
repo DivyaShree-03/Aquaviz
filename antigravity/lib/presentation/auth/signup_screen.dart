@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../core/layout/content_frame.dart';
 import '../../core/theme/app_theme.dart';
 import '../common/widgets/animated_background.dart';
 import '../common/widgets/custom_button.dart';
@@ -97,8 +98,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppTheme.spacingL),
-              child: Column(
+              child: ContentFrame.narrow(
+                verticalPadding: AppTheme.spacingL,
+                child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // Logo
@@ -213,6 +215,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         curve: Curves.easeOutBack,
                       ).fadeIn(),
                 ],
+              ),
               ),
             ),
           ),

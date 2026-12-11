@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../home/widgets/live_data_section.dart';
+
+import '../../core/layout/content_frame.dart';
 import '../../core/theme/app_theme.dart';
+import '../home/widgets/live_data_section.dart';
 
 class LiveDataScreen extends StatelessWidget {
   const LiveDataScreen({super.key});
@@ -22,9 +24,11 @@ class LiveDataScreen extends StatelessWidget {
           },
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTheme.spacingM),
-        child: const LiveDataSection(),
+      body: const SingleChildScrollView(
+        child: ContentFrame.narrow(
+          verticalPadding: AppTheme.spacingM,
+          child: LiveDataSection(),
+        ),
       ),
     );
   }

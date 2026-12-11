@@ -146,8 +146,7 @@ class AppDrawer extends ConsumerWidget {
                     backgroundColor: Colors.white,
                     child: Text(
                       name[0].toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 32,
+                      style: theme.textTheme.headlineLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: theme.colorScheme.primary,
                       ),
@@ -156,8 +155,7 @@ class AppDrawer extends ConsumerWidget {
                   const SizedBox(height: AppTheme.spacingM),
                   Text(
                     name,
-                    style: const TextStyle(
-                      fontSize: 20,
+                    style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
@@ -165,8 +163,7 @@ class AppDrawer extends ConsumerWidget {
                   const SizedBox(height: AppTheme.spacingXS),
                   Text(
                     email,
-                    style: TextStyle(
-                      fontSize: 14,
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.9),
                     ),
                   ),
@@ -198,7 +195,7 @@ class AppDrawer extends ConsumerWidget {
       ),
       title: Text(
         title,
-        style: TextStyle(
+        style: theme.textTheme.bodyLarge?.copyWith(
           fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
           color: isActive ? theme.colorScheme.primary : null,
         ),
@@ -215,9 +212,8 @@ class AppDrawer extends ConsumerWidget {
               ),
               child: Text(
                 badge.toString(),
-                style: const TextStyle(
+                style: theme.textTheme.labelMedium?.copyWith(
                   color: Colors.white,
-                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
               ),

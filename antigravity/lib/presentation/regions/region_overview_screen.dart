@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../common/async_value_widget.dart';
 import 'region_overview_controller.dart';
+import '../../core/layout/content_frame.dart';
 import '../../core/theme/app_theme.dart';
 
 class RegionOverviewScreen extends ConsumerStatefulWidget {
@@ -40,17 +41,19 @@ class _RegionOverviewScreenState extends ConsumerState<RegionOverviewScreen> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildFilters(),
-            const SizedBox(height: 24),
-            AsyncValueWidget(
-              value: summaryAsync,
-              data: (summary) => _buildContent(context, summary),
-            ),
-          ],
+        child: ContentFrame.narrow(
+          verticalPadding: 16,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildFilters(),
+              const SizedBox(height: 24),
+              AsyncValueWidget(
+                value: summaryAsync,
+                data: (summary) => _buildContent(context, summary),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -155,24 +158,39 @@ class _RegionOverviewScreenState extends ConsumerState<RegionOverviewScreen> {
                   color: AppTheme.criticalColor,
                   title: '${summary.percentageCritical}%',
                   radius: 50,
-                  titleStyle: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
+                  titleStyle: Theme.of(context)
+                      .textTheme
+                      .labelMedium
+                      ?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 PieChartSectionData(
                   value: summary.percentageWarning,
                   color: AppTheme.warningColor,
                   title: '${summary.percentageWarning}%',
                   radius: 50,
-                  titleStyle: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
+                  titleStyle: Theme.of(context)
+                      .textTheme
+                      .labelMedium
+                      ?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 PieChartSectionData(
                   value: summary.percentageNormal,
                   color: AppTheme.normalColor,
                   title: '${summary.percentageNormal}%',
                   radius: 50,
-                  titleStyle: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
+                  titleStyle: Theme.of(context)
+                      .textTheme
+                      .labelMedium
+                      ?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
               ],
               sectionsSpace: 2,
@@ -191,10 +209,14 @@ class _RegionOverviewScreenState extends ConsumerState<RegionOverviewScreen> {
               children: [
                 Text(
                   'Overall Trend: ${summary.overallTrend.toUpperCase()}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const SizedBox(height: 8),
-                Text(summary.narrativeSummary),
+                ReadableText(
+                  child: Text(summary.narrativeSummary),
+                ),
               ],
             ),
           ),
